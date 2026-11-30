@@ -25,7 +25,14 @@ export default function IncidentReportPage() {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-        <button>legg til</button>
+        <button>Neste</button>
+        <p>ex. Bygg A</p>
+        <div>
+          <p>Dato her</p>
+        </div>
+        <div>
+          <p>Klokkeslett her</p>
+        </div>
       </form>
       <Link to="/">Tilbake til frontside</Link>
     </>

@@ -18,7 +18,7 @@ export default function App() {
           element={<IncidentControlPage />}
         />
         <Route
-          path={"/incident/completed"}
+          path={"/incident/completed/:id"}
           element={<IncidentCompletedPage />}
         />
         <Route path={"/experience"} element={<ExperienceReportPage />} />

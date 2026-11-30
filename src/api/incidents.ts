@@ -1,0 +1,47 @@
+export type Incident = {
+  id: string;
+  description: string;
+  category: string | null;
+  cause: string | null;
+  status: "draft" | "submitted";
+  anonymous: boolean;
+};
+
+export async function getIncident(id: string): Promise<Incident | null> {
+  const res = await fetch(`/api/incidents/${id}`);
+  return res.ok ? res.json() : null;
+}
+
+export async function getCategories(): Promise<string[]> {
+  return (await fetch("/api/categories")).json();
+}
+
+export async function getCauses(): Promise<string[]> {
+  return (await fetch("/api/causes")).json();
+}
+
+export async function submitIncident(
+  incident: Incident,
+): Promise<string | null> {
+  const res = await fetch(`/api/incidents/${incident.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      description: incident.description,
+      category: incident.category,
+      cause: incident.cause,
+      status: "submitted",
+      anonymous: incident.anonymous,
+    }),
+  });
+  if (res.ok) return null;
+  const body = await res.json().catch(() => null);
+  return body?.error ?? "Noe gikk galt";
+}
+
+export type Suggestion = { summary: string; category: string; cause: string };
+
+export async function suggestIncident(id: string): Promise<Suggestion | null> {
+  const res = await fetch(`/api/incidents/${id}/suggest`, { method: "POST" });
+  return res.ok ? res.json() : null;
+}

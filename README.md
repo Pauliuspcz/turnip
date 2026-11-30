@@ -31,12 +31,8 @@ Mulige retninger, og dere velger selv:
 - Design som motiverer: hva gjør at folk faktisk har lyst til å dele noe?
 - Er et avvik og en erfaring det samme? Bør de registreres på samme måte, eller trenger de hver sin
   inngang?
-  Rammer å kjenne til: plattformen er flerleid, så flere kunder ligger i samme system og data skal aldri krysse
-  mellom dem. Vi jobber i TypeScript, Next.js og PostgreSQL. Det er et pluss om dere holder dere der, men ikke
-  et krav.
-  Forventet leveranse: En klikkbar designprototype og/eller en fungerende prototype, samt en kort
-  presentasjon av konseptet, brukerflyten, hva dere lærte av testingen og de viktigste valgene dere tok, for at
-  andre evt. kan jobbe videre med prosjektet der dere sluttet.
+- Rammer å kjenne til: plattformen er flerleid, så flere kunder ligger i samme system og data skal aldri krysse mellom dem. Vi jobber i TypeScript, Next.js og PostgreSQL. Det er et pluss om dere holder dere der, men ikke et krav.
+- Forventet leveranse: En klikkbar designprototype og/eller en fungerende prototype, samt en kort presentasjon av konseptet, brukerflyten, hva dere lærte av testingen og de viktigste valgene dere tok, for at andre evt. kan jobbe videre med prosjektet der dere sluttet.
 
 ### 3. Relevant kompetanse
 

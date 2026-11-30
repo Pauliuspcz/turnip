@@ -18,12 +18,12 @@ ingeniøren seg mange erfaringer som ikke er avvik: en løsning som fungerte bed
 ble stående, noe som burde vært gjort annerledes. Den kunnskapen forsvinner i dag helt. Kan man lage noe
 som gjør det lystbetont å dele den, framfor noe folk må mases på?
 Mulige retninger, og dere velger selv:
-• Færrest mulig klikk: hva kan systemet utlede fra konteksten brukeren allerede står i, så de slipper å fylle
+- Færrest mulig klikk: hva kan systemet utlede fra konteksten brukeren allerede står i, så de slipper å fylle
 ut?
-• Timing og vaner: når i arbeidsdagen er det naturlig å fange opp noe, og hva slags dytt fungerer uten å
+- Timing og vaner: når i arbeidsdagen er det naturlig å fange opp noe, og hva slags dytt fungerer uten å
 bli mas?
-• Design som motiverer: hva gjør at folk faktisk har lyst til å dele noe?
-• Er et avvik og en erfaring det samme? Bør de registreres på samme måte, eller trenger de hver sin
+- Design som motiverer: hva gjør at folk faktisk har lyst til å dele noe?
+- Er et avvik og en erfaring det samme? Bør de registreres på samme måte, eller trenger de hver sin
 inngang?
 Rammer å kjenne til: plattformen er flerleid, så flere kunder ligger i samme system og data skal aldri krysse
 mellom dem. Vi jobber i TypeScript, Next.js og PostgreSQL. Det er et pluss om dere holder dere der, men ikke
@@ -35,8 +35,8 @@ andre evt. kan jobbe videre med prosjektet der dere sluttet.
 UX- og tjenestedesign, brukerinnsikt og testing, atferdsdesign, frontendutvikling. For team som vil gå teknisk:
 backend og data. Interesse for personvern kan også være nyttig, det spørs hvordan dere utformer løsningen.
 Dette får dere fra oss
-• Ekspertintervju med en av gründerne, begge byggingeniører som selv har jobbet med kvalitetssikring i
+- Ekspertintervju med en av gründerne, begge byggingeniører som selv har jobbet med kvalitetssikring i
 bransjen.
-• Skjermbilder og designretning fra dagens løsning, forenklede datamodeller og testdata.
-• Hjelp til å komme i kontakt med ingeniører som kan teste, tilbakemeldinger på prototyper underveis, og
+- Skjermbilder og designretning fra dagens løsning, forenklede datamodeller og testdata.
+- Hjelp til å komme i kontakt med ingeniører som kan teste, tilbakemeldinger på prototyper underveis, og
 deltakelse i avsluttende evaluering.

@@ -107,7 +107,7 @@ export default function IncidentControlPage() {
       ) : (
         <p>Avvik ikke funnet</p>
       )}
-      <Link to="/">Tilbake til frontside</Link>
+      <Link to="/">Tilbake til forside</Link>
     </>
   );
 }

@@ -5,7 +5,7 @@ export default function ExperienceReportPage() {
   return (
     <>
       <h1>Hva har du lært?</h1>
-      <Link to="/">Tilbake til frontside</Link>
+      <Link to="/">Tilbake til forside</Link>
     </>
   );
 }

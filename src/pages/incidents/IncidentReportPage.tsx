@@ -34,7 +34,7 @@ export default function IncidentReportPage() {
           <p>Klokkeslett her</p>
         </div>
       </form>
-      <Link to="/">Tilbake til frontside</Link>
+      <Link to="/">Tilbake til forside</Link>
     </>
   );
 }

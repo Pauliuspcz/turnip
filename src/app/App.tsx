@@ -7,7 +7,6 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path={"/"} element={<FrontPage />} />
-        <Route path={"/"} element={<FrontPage />} />
       </Routes>
     </BrowserRouter>
   );

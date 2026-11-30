@@ -4,8 +4,8 @@ import React from "react";
 export default function ExperienceReportPage() {
   return (
     <>
-      <h1>Experience report</h1>
-      <Link to="/">Back to front page</Link>
+      <h1>Hva har du lært?</h1>
+      <Link to="/">Tilbake til frontside</Link>
     </>
   );
 }

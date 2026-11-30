@@ -13,7 +13,10 @@ export default function App() {
       <Routes>
         <Route path={"/"} element={<FrontPage />} />
         <Route path={"/incident"} element={<IncidentReportPage />} />
-        <Route path={"/incident/control"} element={<IncidentControlPage />} />
+        <Route
+          path={"/incident/control/:id"}
+          element={<IncidentControlPage />}
+        />
         <Route
           path={"/incident/completed"}
           element={<IncidentCompletedPage />}

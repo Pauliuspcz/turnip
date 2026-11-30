@@ -1,7 +1,7 @@
 export default function IncidentCompletedPage() {
   return (
     <>
-      <h1>Incident reported, thanks!</h1>
+      <h1>Avvik registrert!</h1>
     </>
   );
 }

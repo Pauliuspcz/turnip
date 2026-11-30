@@ -1,7 +1,7 @@
 export default function ExperienceCompleted() {
   return (
     <>
-      <h1>Experience completed, thanks!</h1>
+      <h1>Erfaring delt, takk!</h1>
     </>
   );
 }

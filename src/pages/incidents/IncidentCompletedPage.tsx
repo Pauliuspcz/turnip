@@ -15,7 +15,7 @@ export default function IncidentCompletedPage() {
     <>
       <h1>Avvik registrert!</h1>
       {incident && <div>{incident.description}</div>}
-      <Link to="/">Tilbake til frontside</Link>
+      <Link to="/">Tilbake til forside</Link>
     </>
   );
 }

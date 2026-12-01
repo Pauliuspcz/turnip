@@ -34,6 +34,7 @@ const causes = [
 const suggestionSchema = {
   type: "object",
   properties: {
+    isIncident: { type: "boolean" },
     summary: { type: "string" },
     category: { type: "string", enum: categories },
     cause: { type: "string", enum: causes },
@@ -52,6 +53,7 @@ type Incident = {
 const incidents: Incident[] = [];
 const ai = new GoogleGenAI({}); // reads GEMINI_API_KEY from .env
 const AI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+const MIN_DESCRIPTION_LENGTH = 15;
 
 app.use("*", serveStatic({ root: "../dist" }));
 
@@ -101,15 +103,23 @@ app.patch("/api/incidents/:id", async (c) => {
 app.post("/api/incidents/:id/suggest", async (c) => {
   const incident = incidents.find((i) => i.id === c.req.param("id"));
   if (!incident) return c.notFound();
+  const text = incident.description?.trim() ?? "";
+  if (text.length < MIN_DESCRIPTION_LENGTH)
+    return c.json({ error: "Beskrivelsen er for kort" }, 422);
   try {
     const res = await ai.models.generateContent({
       model: AI_MODEL,
-      contents: incident.description,
+      contents: text,
       config: {
         systemInstruction: `Du hjelper en arbeider på byggeplass å skrive en formell avviksmelding til sin leder.
 Du får arbeiderens uformelle tekst. Skriv den om slik arbeideren selv ville skrevet den, profesjonelt.
 
 Regler:
+- Vurder først om teksten beskriver en konkret hendelse på byggeplassen.
+  Hvis den er tom, uforståelig, tull eller for vag til å vite hva som skjedde:
+  sett isIncident til false og ikke fyll ut de andre feltene. Ikke dikt opp noe.
+- Hvis isIncident er true: fyll ut summary, category og cause.
+- Hvis noen ble skadet eller nesten ble skadet, velg 'Personskade og nestenulykke'
 - Skriv i førsteperson ("jeg"), på bokmål, saklig og høflig.
 - Ta med ALLE fakta: hva, hvor, når, konsekvens og hva jeg har gjort.
 - Ikke legg til fakta. Hvis arbeideren gjetter, skriv det som en antakelse (f.eks. "jeg antar at").
@@ -124,7 +134,16 @@ Velg kategori og årsak kun fra de tillatte verdiene.`,
         responseJsonSchema: suggestionSchema,
       },
     });
-    return c.json(JSON.parse(res.text ?? ""));
+    const suggestion = JSON.parse(res.text ?? "");
+    if (!suggestion.isIncident)
+      return c.json(
+        {
+          error:
+            "Vi klarte ikke å lage et forslag ut fra teksten. Skriv gjerne mer om hva som skjedde.",
+        },
+        422,
+      );
+    return c.json(suggestion);
   } catch (err) {
     console.error(err);
     return c.json({ error: "AI-forslag feilet" }, 502);

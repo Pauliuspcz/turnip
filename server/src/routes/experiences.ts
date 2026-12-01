@@ -1,0 +1,67 @@
+import { Hono } from "hono";
+import {
+  createExperience,
+  experienceCategories,
+  getExperience,
+  listExperiences,
+  updateExperience,
+} from "../data.js";
+import { generateExperienceSuggestion, MIN_DESCRIPTION_LENGTH } from "../ai.js";
+
+export const experienceRoutes = new Hono();
+
+experienceRoutes.get("/", (c) =>
+  c.json(listExperiences().filter((e) => e.status === "submitted")),
+);
+
+experienceRoutes.post("/", async (c) => {
+  const { description } = await c.req.json();
+  if (typeof description !== "string")
+    return c.json({ error: "Beskrivelse mangler" }, 400);
+  return c.json(createExperience(description), 201);
+});
+
+experienceRoutes.get("/:id", (c) => {
+  const experience = getExperience(c.req.param("id"));
+  return experience ? c.json(experience) : c.notFound();
+});
+
+experienceRoutes.patch("/:id", async (c) => {
+  const experience = getExperience(c.req.param("id"));
+  if (!experience) return c.notFound();
+  const { description, status, category, anonymous } = await c.req.json();
+  if (category !== undefined && !experienceCategories.includes(category))
+    return c.json({ error: "Ugyldig kategori" }, 400);
+  const nextCategory = category !== undefined ? category : experience.category;
+  if (status === "submitted" && !nextCategory)
+    return c.json({ error: "Kategori må velges" }, 400);
+  if (description !== undefined) experience.description = description;
+  if (status !== undefined) experience.status = status;
+  if (category !== undefined) experience.category = category;
+  if (anonymous !== undefined) experience.anonymous = anonymous === true;
+  updateExperience(experience);
+  return c.json(experience);
+});
+
+experienceRoutes.post("/:id/suggest", async (c) => {
+  const experience = getExperience(c.req.param("id"));
+  if (!experience) return c.notFound();
+  const text = experience.description.trim();
+  if (text.length < MIN_DESCRIPTION_LENGTH)
+    return c.json({ error: "Beskrivelsen er for kort" }, 422);
+  try {
+    const suggestion = await generateExperienceSuggestion(text);
+    if (!suggestion.isExperience)
+      return c.json(
+        {
+          error:
+            "Vi klarte ikke å lage et forslag ut fra teksten. Skriv gjerne mer om hva du har lært.",
+        },
+        422,
+      );
+    return c.json(suggestion);
+  } catch (err) {
+    console.error(err);
+    return c.json({ error: "AI-forslag feilet" }, 502);
+  }
+});

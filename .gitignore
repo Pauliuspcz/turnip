@@ -2,3 +2,4 @@ node_modules
 dist
 .idea
 server/.env
+server/turnip.db

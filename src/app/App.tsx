@@ -23,11 +23,11 @@ export default function App() {
         />
         <Route path={"/experience"} element={<ExperienceReportPage />} />
         <Route
-          path={"/experience/control"}
+          path={"/experience/control/:id"}
           element={<ExperienceControlPage />}
         />
         <Route
-          path={"/experience/completed"}
+          path={"/experience/completed/:id"}
           element={<ExperienceCompleted />}
         />
       </Routes>

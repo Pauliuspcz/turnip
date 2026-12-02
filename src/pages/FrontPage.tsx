@@ -3,7 +3,7 @@ import logo from "../assets/turnip-logo.png";
 import { useState } from "react";
 
 export default function FrontPage() {
-  const [project, setProject] = useState("Bygg A (1042)");
+  const [project, setProject] = useState("bygg-a");
 
   return (
     <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
@@ -34,6 +34,7 @@ export default function FrontPage() {
         <div className="flex flex-col gap-4">
           <Link
             to="/incident"
+            state={{ project }}
             className="block min-h-[154px] rounded-xl border border-red-400 bg-[#ffe5e2] p-5 text-left transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           >
             <h2 className="mb-3 text-xl font-semibold">Registrer avvik</h2>
@@ -42,6 +43,7 @@ export default function FrontPage() {
 
           <Link
             to="/experience"
+            state={{ project }}
             className="block min-h-[154px] rounded-xl border border-yellow-500 bg-[#fff7d4] p-5 text-left transition-colors hover:bg-yellow-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           >
             <h2 className="mb-3 text-xl font-semibold">Del erfaring</h2>

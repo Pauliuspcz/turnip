@@ -9,7 +9,8 @@
     "prepare": "husky",
     "postinstall": "cd server && npm install --include=dev",
     "build": "vite build",
-    "start": "cd server && npm start"
+    "start": "cd server && npm start",
+    "setup": "npm install && npm --prefix server install && cp -n server/.env.example server/.env"
   },
   "repository": {
     "type": "git",

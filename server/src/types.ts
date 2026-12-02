@@ -2,6 +2,7 @@ export type Status = "draft" | "submitted";
 
 export type Incident = {
   id: string;
+  reference: string;
   description: string;
   category: string | null;
   cause: string | null;
@@ -12,6 +13,7 @@ export type Incident = {
 
 export type Experience = {
   id: string;
+  reference: string;
   description: string;
   category: string | null;
   status: Status;

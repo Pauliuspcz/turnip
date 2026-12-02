@@ -1,5 +1,6 @@
 export type Experience = {
   id: string;
+  reference: string;
   description: string;
   category: string | null;
   status: "draft" | "submitted";

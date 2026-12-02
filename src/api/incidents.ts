@@ -1,5 +1,6 @@
 export type Incident = {
   id: string;
+  reference: string;
   description: string;
   category: string | null;
   cause: string | null;

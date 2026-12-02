@@ -56,7 +56,11 @@ export default function ExperienceControlPage() {
   return (
     <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
       <div className="mx-auto w-full max-w-2xl">
-        <Link to="/" className="mb-8 inline-block hover:underline">
+        <Link
+          to="/experience"
+          state={location.state}
+          className="mb-8 inline-block hover:underline"
+        >
           ‹ Tilbake
         </Link>
 

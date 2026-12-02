@@ -41,7 +41,12 @@ export async function submitIncident(
 
 export type Suggestion = { summary: string; category: string; cause: string };
 
-export async function suggestIncident(id: string): Promise<Suggestion | null> {
+export type SuggestResult =
+  { ok: true; suggestion: Suggestion } | { ok: false; error: string };
+
+export async function suggestIncident(id: string): Promise<SuggestResult> {
   const res = await fetch(`/api/incidents/${id}/suggest`, { method: "POST" });
-  return res.ok ? res.json() : null;
+  const body = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, suggestion: body };
+  return { ok: false, error: body?.error ?? "Noe gikk galt" };
 }

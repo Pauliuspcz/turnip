@@ -25,6 +25,7 @@ export const causes = [
   "Dårlig kommunikasjon",
   "Brudd på prosedyre",
   "Vær og ytre forhold",
+  "Manglende vedlikehold eller kontroll",
   "Annet",
 ];
 

@@ -1,25 +1,62 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useLocation } from "react-router";
 import { type Experience, getExperience } from "../../api/experiences.js";
+import logo from "../../assets/turnip-logo.png";
 
 export default function ExperienceCompleted() {
   const { id } = useParams();
   const [experience, setExperience] = useState<Experience | null>(null);
+  const location = useLocation();
+
+  const project = location.state?.project ?? "bygg-a";
+  const projectName = project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
 
   useEffect(() => {
     if (id) getExperience(id).then(setExperience);
   }, [id]);
 
   return (
-    <>
-      <h1>Erfaring delt, takk!</h1>
-      {experience && (
-        <div>
-          <p>{experience.description}</p>
-          <p>Kategori: {experience.category}</p>
+    <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
+      <div className="mx-auto w-full max-w-2xl">
+        <img src={logo} alt="Turnip" className="mb-14 h-auto w-40" />
+
+        <h1 className="mb-4 text-3xl font-semibold">Erfaring delt!</h1>
+
+        <p className="mb-5">Takk for at du deler.</p>
+
+        {experience && (
+          <div className="rounded-xl border border-neutral-500 p-5">
+            <p className="mb-3 text-sm text-neutral-600">
+              Dette har du sendt inn
+            </p>
+
+            <p className="mb-4 whitespace-pre-wrap">{experience.description}</p>
+
+            <p>{projectName}</p>
+
+            {experience.anonymous && (
+              <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-16 flex flex-col gap-3">
+          <Link
+            to="/"
+            className="block rounded-xl bg-[#005bc4] p-4 text-center text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          >
+            Tilbake til hjem
+          </Link>
+
+          <Link
+            to="/experience"
+            state={{ project }}
+            className="block rounded-xl border border-neutral-500 p-4 text-center text-[#005bc4] hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          >
+            Del en ny erfaring
+          </Link>
         </div>
-      )}
-      <Link to="/">Tilbake til forside</Link>
-    </>
+      </div>
+    </main>
   );
 }

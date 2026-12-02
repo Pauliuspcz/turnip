@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useLocation } from "react-router";
 import {
   getCategories,
   getCauses,
@@ -19,6 +19,7 @@ export default function IncidentControlPage() {
   const [suggesting, setSuggesting] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!id) return;
@@ -51,63 +52,150 @@ export default function IncidentControlPage() {
     if (!incident) return;
     const error = await submitIncident(incident);
     if (error) return setError(error);
-    navigate(`/incident/completed/${id}`);
+    navigate(`/incident/completed/${id}`, {
+      state: location.state,
+    });
   }
 
   return (
-    <>
-      <h1>Avviket</h1>
-      {incident ? (
-        <form onSubmit={handleSend}>
-          {suggesting && <p>AI lager forslag…</p>}
-          <textarea
-            rows={8}
-            style={{ width: "100%", maxWidth: 600 }}
-            disabled={suggesting}
-            value={incident.description}
-            onChange={(e) =>
-              setIncident({ ...incident, description: e.target.value })
-            }
-          />
-          <div>
-            <SelectField
-              value={incident.category}
-              options={categories}
-              placeholder="Velg kategori"
-              onChange={(category) => setIncident({ ...incident, category })}
-            />
-          </div>
-          <div>
-            <SelectField
-              value={incident.cause}
-              options={causes}
-              placeholder="Velg årsak"
-              onChange={(cause) => setIncident({ ...incident, cause })}
-            />
-          </div>
-          <div>
-            <label>
-              Send anonymt
-              <input
-                type="checkbox"
-                checked={incident.anonymous}
+    <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
+      <div className="mx-auto w-full max-w-2xl">
+        <Link to="/" className="mb-8 inline-block hover:underline">
+          ‹ Tilbake
+        </Link>
+
+        <p className="mb-2 text-sm">Steg 2/2</p>
+
+        <div className="mb-4 flex gap-1" aria-hidden="true">
+          <div className="h-1 flex-1 rounded-full bg-[#005bc4]" />
+          <div className="h-1 flex-1 rounded-full bg-[#005bc4]" />
+        </div>
+
+        <h1 className="mb-6 text-3xl font-normal">Avviket</h1>
+
+        {incident ? (
+          <form onSubmit={handleSend}>
+            <p className="mb-3">Forslag fra KI</p>
+
+            {suggesting && (
+              <p className="mb-3 text-sm text-neutral-600">AI lager forslag…</p>
+            )}
+
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label htmlFor="summary" className="mb-2 block text-xs">
+                Oppsummering - Trykk for å endre
+              </label>
+
+              <textarea
+                id="summary"
+                rows={3}
+                disabled={suggesting}
+                value={incident.description}
                 onChange={(e) =>
-                  setIncident({ ...incident, anonymous: e.target.checked })
+                  setIncident({
+                    ...incident,
+                    description: e.target.value,
+                  })
                 }
+                className="block w-full resize-none bg-transparent text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
               />
-            </label>
-            <p>
-              Når du melder inn anonymt, kan du ikke motta personlig
-              tilbakemelding eller bli kontaktet for oppfølging.
-            </p>
-          </div>
-          {error && <p>{error}</p>}
-          <button>Send</button>
-        </form>
-      ) : (
-        <p>Avvik ikke funnet</p>
-      )}
-      <Link to="/">Tilbake til forside</Link>
-    </>
+            </div>
+
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label className="block">
+                <span className="mb-1 block text-xs">Kategori - Forslag</span>
+
+                <span className="relative block">
+                  <SelectField
+                    value={incident.category}
+                    options={categories}
+                    placeholder="Velg kategori"
+                    onChange={(category) =>
+                      setIncident({ ...incident, category })
+                    }
+                    className="w-full cursor-pointer appearance-none bg-transparent py-1 pr-8 text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+                  />
+
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 text-3xl"
+                  >
+                    ›
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label className="block">
+                <span className="mb-1 block text-xs">
+                  Mulig årsak - Forslag
+                </span>
+
+                <span className="relative block">
+                  <SelectField
+                    value={incident.cause}
+                    options={causes}
+                    placeholder="Velg årsak"
+                    onChange={(cause) => setIncident({ ...incident, cause })}
+                    className="w-full cursor-pointer appearance-none bg-transparent py-1 pr-8 text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+                  />
+
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 text-3xl"
+                  >
+                    ›
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="mb-4 rounded-xl bg-neutral-200 p-5">
+              <label className="mb-5 flex cursor-pointer items-center justify-between">
+                Send anonymt
+                <input
+                  type="checkbox"
+                  checked={incident.anonymous}
+                  onChange={(e) =>
+                    setIncident({
+                      ...incident,
+                      anonymous: e.target.checked,
+                    })
+                  }
+                  className="peer sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`flex h-8 w-14 items-center rounded-full p-1 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-blue-600 ${
+                    incident.anonymous
+                      ? "justify-end bg-blue-500"
+                      : "justify-start bg-neutral-400"
+                  }`}
+                >
+                  <span className="h-6 w-6 rounded-full bg-white" />
+                </span>
+              </label>
+
+              <p className="text-sm text-neutral-700">
+                Når du melder inn anonymt, kan du ikke motta personlig
+                tilbakemelding eller bli kontaktet for oppfølging.
+              </p>
+            </div>
+
+            {error && <p className="mb-4 text-red-700">{error}</p>}
+
+            <button
+              type="submit"
+              className="w-full cursor-pointer rounded-xl bg-[#005bc4] p-4 text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+            >
+              Send inn
+            </button>
+          </form>
+        ) : (
+          <p>Avvik ikke funnet</p>
+        )}
+      </div>
+    </main>
   );
 }

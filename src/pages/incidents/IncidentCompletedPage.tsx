@@ -1,21 +1,66 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useLocation } from "react-router";
 import type { Incident } from "../../api/incidents.js";
+import logo from "../../assets/turnip-logo.png";
 
 export default function IncidentCompletedPage() {
   const { id } = useParams();
   const [incident, setIncident] = useState<Incident | null>(null);
+  const location = useLocation();
+
+  const project = location.state?.project ?? "bygg-a";
+  const projectName = project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
 
   useEffect(() => {
     fetch(`/api/incidents/${id}`)
       .then((res) => (res.ok ? res.json() : null))
       .then(setIncident);
   }, [id]);
+
   return (
-    <>
-      <h1>Avvik registrert!</h1>
-      {incident && <div>{incident.description}</div>}
-      <Link to="/">Tilbake til forside</Link>
-    </>
+    <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
+      <div className="mx-auto w-full max-w-2xl">
+        <img src={logo} alt="Turnip" className="mb-14 h-auto w-40" />
+
+        <h1 className="mb-4 text-3xl font-semibold text-[#263e30]">
+          Avvik registrert!
+        </h1>
+
+        <p className="mb-5">Takk for at du sier fra.</p>
+
+        {incident && (
+          <div className="rounded-xl border border-neutral-500 p-5">
+            <p className="mb-3 text-sm text-neutral-600">Sendt inn:</p>
+
+            <p className="mb-4 whitespace-pre-wrap text-[#263e30]">
+              {incident.description}
+            </p>
+
+            <p>{projectName}</p>
+
+            {incident.anonymous && (
+              <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
+            )}
+          </div>
+        )}
+
+        <div className="mt-16 flex flex-col gap-3">
+          <Link
+            to="/"
+            className="block rounded-xl bg-[#005bc4] p-4 text-center text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          >
+            Tilbake til hjem
+          </Link>
+
+          <Link
+            to="/incident"
+            state={{ project }}
+            className="block rounded-xl border border-neutral-500 p-4 text-center text-[#005bc4] hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          >
+            Registrer nytt avvik
+          </Link>
+        </div>
+      </div>
+    </main>
   );
 }

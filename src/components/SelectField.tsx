@@ -3,6 +3,7 @@ type Props = {
   options: string[];
   placeholder: string;
   onChange: (value: string) => void;
+  className?: string;
 };
 
 export default function SelectField({
@@ -10,12 +11,14 @@ export default function SelectField({
   options,
   placeholder,
   onChange,
+  className,
 }: Props) {
   return (
     <select
       required
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
+      className={className}
     >
       <option value="">{placeholder}</option>
       {options.map((o) => (

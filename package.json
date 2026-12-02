@@ -10,7 +10,7 @@
     "postinstall": "cd server && npm install --include=dev",
     "build": "vite build",
     "start": "cd server && npm start",
-    "setup": "npm install && npm --prefix server install && cp -n server/.env.example server/.env"
+    "setup": "npm install && node -e \"const fs = require('node:fs'); fs.existsSync('server/.env') || fs.copyFileSync('server/.env.example', 'server/.env')\""
   },
   "repository": {
     "type": "git",

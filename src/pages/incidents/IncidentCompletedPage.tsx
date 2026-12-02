@@ -30,6 +30,9 @@ export default function IncidentCompletedPage() {
 
         {incident && (
           <div className="rounded-xl border border-neutral-500 p-5">
+            <p className="mb-3 font-semibold">
+              Referansenummer: {incident.reference}
+            </p>
             <p className="mb-3 text-sm text-neutral-600">Sendt inn:</p>
 
             <p className="mb-4 whitespace-pre-wrap text-[#263e30]">

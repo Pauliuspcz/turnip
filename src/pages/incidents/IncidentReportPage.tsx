@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 
 export default function IncidentReportPage() {
-  const [description, setDescription] = useState("");
+  const location = useLocation();
+  const [description, setDescription] = useState<string>(
+    location.state?.description ?? "",
+  );
   const [openedAt] = useState(() => new Date());
   const navigate = useNavigate();
-  const location = useLocation();
 
   const projectName =
     location.state?.project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
@@ -19,7 +21,7 @@ export default function IncidentReportPage() {
     });
     const incident = await res.json();
     navigate(`/incident/control/${incident.id}`, {
-      state: location.state,
+      state: { ...location.state, description },
     });
   }
 

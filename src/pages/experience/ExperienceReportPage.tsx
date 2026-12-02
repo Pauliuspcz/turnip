@@ -2,10 +2,12 @@ import { Link, useNavigate, useLocation } from "react-router";
 import React, { useState } from "react";
 
 export default function ExperienceReportPage() {
-  const [description, setDescription] = useState("");
+  const location = useLocation();
+  const [description, setDescription] = useState<string>(
+    location.state?.description ?? "",
+  );
   const [openedAt] = useState(() => new Date());
   const navigate = useNavigate();
-  const location = useLocation();
 
   const projectName =
     location.state?.project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
@@ -20,7 +22,7 @@ export default function ExperienceReportPage() {
     if (!res.ok) return;
     const experience = await res.json();
     navigate(`/experience/control/${experience.id}`, {
-      state: location.state,
+      state: { ...location.state, description },
     });
   }
 

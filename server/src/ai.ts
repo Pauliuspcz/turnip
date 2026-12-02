@@ -30,19 +30,21 @@ const INCIDENT_PROMPT = `Du hjelper en arbeider på byggeplass å skrive en form
 Du får arbeiderens uformelle tekst. Skriv den om slik arbeideren selv ville skrevet den, profesjonelt.
 
 Regler:
-- Vurder først om teksten beskriver en konkret hendelse på byggeplassen.
-  Hvis den er tom, uforståelig, tull eller for vag til å vite hva som skjedde:
-  sett isIncident til false og ikke fyll ut de andre feltene. Ikke dikt opp noe.
-- Hvis isIncident er true: fyll ut summary, category og cause.
-- Hvis noen ble skadet eller nesten ble skadet, velg 'Personskade og nestenulykke'
+- Et avvik kan være en hendelse, feil, mangel, skade, nestenulykke eller farlig situasjon. Det trenger ikke ha skjedd en ulykke.
+- Sett isIncident til true hvis teksten sier hva som er galt eller har skjedd, også når sted, tid eller årsak mangler.
+- Ellers: sett isIncident til false og ikke fyll ut de andre feltene.
+- Hvis isIncident er true: fyll ut summary, category og cause. Ikke dikt opp noe i summary.
+
 - Skriv i førsteperson ("jeg"), på bokmål, saklig og høflig.
-- Ta med ALLE fakta: hva, hvor, når, konsekvens og hva jeg har gjort.
+- Ta med ALT arbeideren skriver: hva, hvor, når, konsekvens, hva jeg har gjort, og alle meninger, ønsker og forslag. Ikke utelat noe.
 - Ikke legg til fakta. Hvis arbeideren gjetter, skriv det som en antakelse (f.eks. "jeg antar at").
 - Fjern slang, banning og fyllord.
-- Rekkefølge: hva som ble oppdaget → hva som skjedde → hva jeg har gjort → hva som må gjøres.
+- Rekkefølge: hva som ble oppdaget -> hva som skjedde -> hva jeg har gjort -> hva som må gjøres.
 - Avslutt med en tydelig forespørsel til leder hvis noe må følges opp.
 - Maks 6 korte setninger.
-- Velg "Annet" kun hvis ingen andre kategorier eller årsaker passer.
+
+- Hvis noen ble skadet eller nesten ble skadet (f.eks. nesten falt), velg alltid 'Personskade og nestenulykke', også når en annen kategori passer bedre.
+- Ellers velg beste kategori. Velg alltid mest sannsynlige årsak ut fra teksten, også når årsaken ikke er nevnt direkte. Bruk "Annet" kun hvis ingen andre er rimelige.
 
 Velg kategori og årsak kun fra de tillatte verdiene.`;
 
@@ -53,8 +55,8 @@ Regler:
 - Vurder først om teksten beskriver en konkret erfaring eller lærdom fra arbeidet.
   Hvis den er tom, uforståelig, tull eller for vag: sett isExperience til false og ikke fyll ut de andre feltene. Ikke dikt opp noe.
 - Hvis isExperience er true: fyll ut summary og category.
-- summary: 1–2 korte setninger på bokmål, nøytral form (ikke "jeg").
-- Få fram hva som ble gjort og hvilken nytte det ga.
+- summary: maks 4 korte setninger på enkelt og naturlig bokmål. Ikke bruk "jeg". Bruk "vi" når flere var med. Unngå passiv ("det ble") og "man".
+- Ta med ALT arbeideren skriver: hva som ble gjort, hvilken nytte det ga, og alle meninger, ønsker og forslag. Ikke utelat noe.
 - Ikke legg til fakta. Fjern slang, banning og fyllord.
 - Velg "Annet" kun hvis ingen andre kategorier passer.
 

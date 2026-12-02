@@ -16,6 +16,7 @@ export default function IncidentControlPage() {
   const [categories, setCategories] = useState<string[]>([]);
   const [causes, setCauses] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [suggestError, setSuggestError] = useState("");
   const [suggesting, setSuggesting] = useState(false);
 
   const navigate = useNavigate();
@@ -27,17 +28,17 @@ export default function IncidentControlPage() {
     getIncident(id)
       .then(setIncident)
       .then(() => suggestIncident(id))
-      .then((s) => {
-        if (s)
-          setIncident(
-            (prev) =>
-              prev && {
-                ...prev,
-                description: s.summary,
-                category: s.category,
-                cause: s.cause,
-              },
-          );
+      .then((result) => {
+        if (!result.ok) return setSuggestError(result.error);
+        setIncident(
+          (prev) =>
+            prev && {
+              ...prev,
+              description: result.suggestion.summary,
+              category: result.suggestion.category,
+              cause: result.suggestion.cause,
+            },
+        );
       })
       .finally(() => setSuggesting(false));
   }, [id]);
@@ -60,7 +61,11 @@ export default function IncidentControlPage() {
   return (
     <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
       <div className="mx-auto w-full max-w-2xl">
-        <Link to="/" className="mb-8 inline-block hover:underline">
+        <Link
+          to="/incident"
+          state={location.state}
+          className="mb-8 inline-block hover:underline"
+        >
           ‹ Tilbake
         </Link>
 
@@ -100,11 +105,12 @@ export default function IncidentControlPage() {
                 className="block w-full resize-none bg-transparent text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
               />
             </div>
-
+            {suggestError && (
+              <p className="mb-3 text-sm text-red-700">{suggestError}</p>
+            )}
             <div className="mb-3 rounded-xl border border-neutral-500 p-4">
               <label className="block">
                 <span className="mb-1 block text-xs">Kategori - Forslag</span>
-
                 <span className="relative block">
                   <SelectField
                     value={incident.category}

@@ -25,6 +25,7 @@ export const causes = [
   "Dårlig kommunikasjon",
   "Brudd på prosedyre",
   "Vær og ytre forhold",
+  "Manglende vedlikehold eller kontroll",
   "Annet",
 ];
 
@@ -42,6 +43,7 @@ export const experiences: Experience[] = [];
 function toIncident(row: Record<string, any>): Incident {
   return {
     id: row.id,
+    reference: `AVV-${row.id.slice(0, 8).toUpperCase()}`,
     description: row.description,
     category: row.category,
     cause: row.cause,
@@ -88,6 +90,7 @@ export function updateIncident(i: Incident): void {
 function toExperience(row: Record<string, any>): Experience {
   return {
     id: row.id,
+    reference: `ERF-${row.id.slice(0, 8).toUpperCase()}`,
     description: row.description,
     category: row.category,
     status: row.status,

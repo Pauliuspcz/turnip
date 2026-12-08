@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
-import { getProjects, type Project } from "../../api/incidents.js";
+import {
+  EXAMPLE_IMAGE,
+  getProjects,
+  type Project,
+} from "../../api/incidents.js";
+import ImageCard from "../../components/ImageCard.js";
 
 const DICTATION_EXAMPLES = [
   "jeg så i dag tidlig holdt jeg på å gå på trynet av stillaset ved bygg 321 typ planken vippa fordi noen skruer var løse eller borte helt, gikk bra men noen må sjekke det der",
@@ -23,6 +28,9 @@ export default function IncidentReportPage() {
     location.state?.project ?? "bygg-a",
   );
   const [projects, setProjects] = useState<Project[]>([]);
+  const [image, setImage] = useState<string | null>(
+    location.state?.image ?? null,
+  );
 
   useEffect(() => {
     getProjects().then(setProjects);
@@ -37,7 +45,7 @@ export default function IncidentReportPage() {
     });
     const incident = await res.json();
     navigate(`/incident/control/${incident.id}`, {
-      state: { ...location.state, description, project },
+      state: { ...location.state, description, project, image },
     });
   }
 
@@ -88,13 +96,13 @@ export default function IncidentReportPage() {
 
             <button
               type="button"
-              disabled
-              className="flex-1 cursor-not-allowed rounded-xl border border-neutral-500 p-4 text-[#005bc4]"
+              onClick={() => setImage(EXAMPLE_IMAGE)}
+              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
               Legg til bilde
             </button>
           </div>
-
+          {image && <ImageCard name={image} onRemove={() => setImage(null)} />}
           <div className="mb-5 rounded-xl border border-neutral-500 p-4">
             <label
               htmlFor="project"

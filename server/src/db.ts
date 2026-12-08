@@ -33,3 +33,5 @@ addColumnIfMissing("incidents", "project", "TEXT");
 addColumnIfMissing("experiences", "project", "TEXT");
 addColumnIfMissing("experiences", "reporter_name", "TEXT");
 addColumnIfMissing("incidents", "reporter_name", "TEXT");
+addColumnIfMissing("incidents", "image", "TEXT");
+addColumnIfMissing("experiences", "image", "TEXT");

@@ -38,6 +38,7 @@ incidentRoutes.patch("/:id", async (c) => {
     project,
     anonymous,
     reporterName,
+    image,
   } = await c.req.json();
   if (category !== undefined && !categories.includes(category))
     return c.json({ error: "Ugyldig kategori" }, 400);
@@ -58,6 +59,7 @@ incidentRoutes.patch("/:id", async (c) => {
   if (anonymous !== undefined) incident.anonymous = anonymous === true;
   if (typeof reporterName === "string") incident.reporterName = reporterName;
   if (incident.anonymous) incident.reporterName = null;
+  if (image === null || typeof image === "string") incident.image = image;
   updateIncident(incident);
   return c.json(incident);
 });

@@ -2,7 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { categories, causes, experienceCategories } from "./data.js";
 
 const ai = new GoogleGenAI({}); // reads GEMINI_API_KEY from .env
-const AI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+const AI_MODELS = (process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite")
+  .split(",")
+  .map((m) => m.trim());
 export const MIN_DESCRIPTION_LENGTH = 15;
 
 const incidentSchema = {
@@ -63,16 +65,27 @@ Regler:
 Velg kategori kun fra de tillatte verdiene.`;
 
 async function generateJson(prompt: string, schema: object, text: string) {
-  const res = await ai.models.generateContent({
-    model: AI_MODEL,
-    contents: text,
-    config: {
-      systemInstruction: prompt,
-      responseMimeType: "application/json",
-      responseJsonSchema: schema,
-    },
-  });
-  return JSON.parse(res.text ?? "");
+  let lastError: unknown;
+  for (const model of AI_MODELS) {
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: text,
+        config: {
+          systemInstruction: prompt,
+          responseMimeType: "application/json",
+          responseJsonSchema: schema,
+        },
+      });
+      return JSON.parse(res.text ?? "");
+    } catch (err) {
+      lastError = err;
+      const status = (err as { status?: number }).status;
+      if (status !== 503 && status !== 429) throw err;
+      console.warn(`${model} unavailable (${status}), trying next model`);
+    }
+  }
+  throw lastError;
 }
 
 export const generateIncidentSuggestion = (text: string) =>

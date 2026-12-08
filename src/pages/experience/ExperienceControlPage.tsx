@@ -13,6 +13,7 @@ import {
   type Project,
 } from "../../api/incidents.js";
 import SelectField from "../../components/SelectField.js";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function ExperienceControlPage() {
   const { id } = useParams();
@@ -30,7 +31,13 @@ export default function ExperienceControlPage() {
     setSuggesting(true);
     getExperience(id)
       .then((e) =>
-        setExperience(e && { ...e, project: location.state?.project ?? null }),
+        setExperience(
+          e && {
+            ...e,
+            project: location.state?.project ?? null,
+            image: location.state?.image ?? null,
+          },
+        ),
       )
       .then(() => suggestExperience(id))
       .then((result) => {
@@ -58,7 +65,11 @@ export default function ExperienceControlPage() {
     const error = await submitExperience(experience);
     if (error) return setError(error);
     navigate(`/experience/completed/${id}`, {
-      state: { ...location.state, project: experience.project },
+      state: {
+        ...location.state,
+        project: experience.project,
+        image: experience.image,
+      },
     });
   }
 
@@ -67,7 +78,11 @@ export default function ExperienceControlPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link
           to="/experience"
-          state={{ ...location.state, project: experience?.project }}
+          state={{
+            ...location.state,
+            project: experience?.project,
+            image: experience?.image,
+          }}
           className="mb-8 inline-block hover:underline"
         >
           ‹ Tilbake
@@ -200,6 +215,12 @@ export default function ExperienceControlPage() {
                 </>
               )}
             </div>
+            {experience.image && (
+              <ImageCard
+                name={experience.image}
+                onRemove={() => setExperience({ ...experience, image: null })}
+              />
+            )}
 
             {error && <p className="mb-4 text-red-700">{error}</p>}
 

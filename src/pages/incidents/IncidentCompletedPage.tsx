@@ -6,6 +6,7 @@ import {
   type Project,
 } from "../../api/incidents.js";
 import logo from "../../assets/turnip-logo.png";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function IncidentCompletedPage() {
   const { id } = useParams();
@@ -47,7 +48,6 @@ export default function IncidentCompletedPage() {
             <p className="mb-4 whitespace-pre-wrap text-[#263e30]">
               {incident.description}
             </p>
-
             <p>{projectName}</p>
 
             {incident.anonymous ? (
@@ -62,6 +62,11 @@ export default function IncidentCompletedPage() {
                 </p>
               </div>
             )}
+          </div>
+        )}
+        {incident?.image && (
+          <div className="mt-4">
+            <ImageCard name={incident.image} />
           </div>
         )}
 

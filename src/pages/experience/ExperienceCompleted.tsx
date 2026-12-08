@@ -3,6 +3,7 @@ import { Link, useParams, useLocation } from "react-router";
 import { type Experience, getExperience } from "../../api/experiences.js";
 import { getProjects, type Project } from "../../api/incidents.js";
 import logo from "../../assets/turnip-logo.png";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function ExperienceCompleted() {
   const { id } = useParams();
@@ -55,6 +56,12 @@ export default function ExperienceCompleted() {
                 </p>
               </div>
             )}
+          </div>
+        )}
+
+        {experience?.image && (
+          <div className="mt-4">
+            <ImageCard name={experience.image} />
           </div>
         )}
 

@@ -8,6 +8,7 @@ export type Incident = {
   status: "draft" | "submitted";
   anonymous: boolean;
   reporterName: string | null;
+  image: string | null;
 };
 
 export async function getIncident(id: string): Promise<Incident | null> {
@@ -30,6 +31,8 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export const CURRENT_USER_NAME = "Ingrid Hansen (eksempel)";
+export const EXAMPLE_IMAGE = "bilde.png";
+export const imageUrl = (name: string) => `/example/${name}`;
 
 export async function submitIncident(
   incident: Incident,
@@ -45,6 +48,7 @@ export async function submitIncident(
       status: "submitted",
       anonymous: incident.anonymous,
       reporterName: incident.anonymous ? null : CURRENT_USER_NAME,
+      image: incident.image,
     }),
   });
   if (res.ok) return null;

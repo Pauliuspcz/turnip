@@ -56,6 +56,7 @@ function toIncident(row: Record<string, any>): Incident {
     status: row.status,
     anonymous: row.anonymous === 1,
     reporterName: row.reporter_name,
+    image: row.image,
     createdAt: row.created_at,
   };
 }
@@ -83,7 +84,7 @@ export function listIncidents(): Incident[] {
 
 export function updateIncident(i: Incident): void {
   db.prepare(
-    "UPDATE incidents SET description = ?, category = ?, cause = ?, project = ?, status = ?, anonymous = ?, reporter_name = ? WHERE id = ?",
+    "UPDATE incidents SET description = ?, category = ?, cause = ?, project = ?, status = ?, anonymous = ?, reporter_name = ?, image = ? WHERE id = ?",
   ).run(
     i.description,
     i.category,
@@ -92,6 +93,7 @@ export function updateIncident(i: Incident): void {
     i.status,
     i.anonymous ? 1 : 0,
     i.reporterName,
+    i.image,
     i.id,
   );
 }
@@ -106,6 +108,7 @@ function toExperience(row: Record<string, any>): Experience {
     status: row.status,
     anonymous: row.anonymous === 1,
     reporterName: row.reporter_name,
+    image: row.image,
     createdAt: row.created_at,
   };
 }
@@ -133,7 +136,7 @@ export function listExperiences(): Experience[] {
 
 export function updateExperience(e: Experience): void {
   db.prepare(
-    "UPDATE experiences SET description = ?, category = ?, project = ?, status = ?, anonymous = ?, reporter_name = ? WHERE id = ?",
+    "UPDATE experiences SET description = ?, category = ?, project = ?, status = ?, anonymous = ?, reporter_name = ?, image = ? WHERE id = ?",
   ).run(
     e.description,
     e.category,
@@ -141,6 +144,7 @@ export function updateExperience(e: Experience): void {
     e.status,
     e.anonymous ? 1 : 0,
     e.reporterName,
+    e.image,
     e.id,
   );
 }

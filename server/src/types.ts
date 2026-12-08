@@ -10,6 +10,7 @@ export type Incident = {
   status: Status;
   anonymous: boolean;
   reporterName: string | null;
+  image: string | null;
   createdAt: string;
 };
 
@@ -22,5 +23,6 @@ export type Experience = {
   status: Status;
   anonymous: boolean;
   reporterName: string | null;
+  image: string | null;
   createdAt: string;
 };

@@ -30,8 +30,15 @@ experienceRoutes.get("/:id", (c) => {
 experienceRoutes.patch("/:id", async (c) => {
   const experience = getExperience(c.req.param("id"));
   if (!experience) return c.notFound();
-  const { description, status, category, project, anonymous, reporterName } =
-    await c.req.json();
+  const {
+    description,
+    status,
+    category,
+    project,
+    anonymous,
+    reporterName,
+    image,
+  } = await c.req.json();
   if (category !== undefined && !experienceCategories.includes(category))
     return c.json({ error: "Ugyldig kategori" }, 400);
   if (project !== undefined && !projects.some((p) => p.id === project))
@@ -47,6 +54,7 @@ experienceRoutes.patch("/:id", async (c) => {
   if (anonymous !== undefined) experience.anonymous = anonymous === true;
   if (typeof reporterName === "string") experience.reporterName = reporterName;
   if (experience.anonymous) experience.reporterName = null;
+  if (image === null || typeof image === "string") experience.image = image;
   updateExperience(experience);
   return c.json(experience);
 });

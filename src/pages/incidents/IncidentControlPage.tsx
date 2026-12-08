@@ -12,6 +12,7 @@ import {
   suggestIncident,
 } from "../../api/incidents.js";
 import SelectField from "../../components/SelectField.js";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function IncidentControlPage() {
   const { id } = useParams();
@@ -31,7 +32,13 @@ export default function IncidentControlPage() {
     setSuggesting(true);
     getIncident(id)
       .then((i) =>
-        setIncident(i && { ...i, project: location.state?.project ?? null }),
+        setIncident(
+          i && {
+            ...i,
+            project: location.state?.project ?? null,
+            image: location.state?.image ?? null,
+          },
+        ),
       )
       .then(() => suggestIncident(id))
       .then((result) => {
@@ -61,7 +68,11 @@ export default function IncidentControlPage() {
     const error = await submitIncident(incident);
     if (error) return setError(error);
     navigate(`/incident/completed/${id}`, {
-      state: { ...location.state, project: incident.project },
+      state: {
+        ...location.state,
+        project: incident.project,
+        image: incident.image,
+      },
     });
   }
 
@@ -70,7 +81,11 @@ export default function IncidentControlPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link
           to="/incident"
-          state={{ ...location.state, project: incident?.project }}
+          state={{
+            ...location.state,
+            project: incident?.project,
+            image: incident?.image,
+          }}
           className="mb-8 inline-block hover:underline"
         >
           ‹ Tilbake
@@ -225,7 +240,12 @@ export default function IncidentControlPage() {
                 </>
               )}
             </div>
-
+            {incident.image && (
+              <ImageCard
+                name={incident.image}
+                onRemove={() => setIncident({ ...incident, image: null })}
+              />
+            )}
             {error && <p className="mb-4 text-red-700">{error}</p>}
 
             <button

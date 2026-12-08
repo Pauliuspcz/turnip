@@ -7,7 +7,11 @@ import {
   submitExperience,
   suggestExperience,
 } from "../../api/experiences.js";
-import { getProjects, type Project } from "../../api/incidents.js";
+import {
+  CURRENT_USER_NAME,
+  getProjects,
+  type Project,
+} from "../../api/incidents.js";
 import SelectField from "../../components/SelectField.js";
 
 export default function ExperienceControlPage() {
@@ -179,10 +183,22 @@ export default function ExperienceControlPage() {
                 </span>
               </label>
 
-              <p className="text-sm text-neutral-700">
-                Når du melder inn anonymt, kan du ikke motta personlig
-                tilbakemelding eller bli kontaktet for oppfølging.
-              </p>
+              {experience.anonymous ? (
+                <p className="text-sm text-neutral-700">
+                  Når du melder inn anonymt, kan du ikke motta personlig
+                  tilbakemelding eller bli kontaktet for oppfølging.
+                </p>
+              ) : (
+                <>
+                  <p className="mb-1 text-sm font-semibold text-[#263e30]">
+                    {CURRENT_USER_NAME}
+                  </p>
+                  <p className="text-sm text-neutral-700">
+                    Du kan få personlig tilbakemelding og bli kontaktet for
+                    oppfølging.
+                  </p>
+                </>
+              )}
             </div>
 
             {error && <p className="mb-4 text-red-700">{error}</p>}

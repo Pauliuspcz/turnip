@@ -7,6 +7,7 @@ export type Incident = {
   project: string | null;
   status: "draft" | "submitted";
   anonymous: boolean;
+  reporterName: string | null;
 };
 
 export async function getIncident(id: string): Promise<Incident | null> {
@@ -28,6 +29,8 @@ export async function getProjects(): Promise<Project[]> {
   return (await fetch("/api/projects")).json();
 }
 
+export const CURRENT_USER_NAME = "Ingrid Hansen (eksempel)";
+
 export async function submitIncident(
   incident: Incident,
 ): Promise<string | null> {
@@ -41,6 +44,7 @@ export async function submitIncident(
       project: incident.project,
       status: "submitted",
       anonymous: incident.anonymous,
+      reporterName: incident.anonymous ? null : CURRENT_USER_NAME,
     }),
   });
   if (res.ok) return null;

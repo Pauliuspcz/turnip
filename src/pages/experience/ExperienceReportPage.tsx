@@ -2,6 +2,15 @@ import { Link, useNavigate, useLocation } from "react-router";
 import React, { useEffect, useState } from "react";
 import { getProjects, type Project } from "../../api/incidents.js";
 
+const DICTATION_EXAMPLES = [
+  "vi har begynt å prate sammen alle om morran før vi starter og da fant vi ut at røra og ventilasjonen skulle gå på samme sted, sparte oss masse styr",
+  "lærte at man må måle fukt i betongen før parketten legges for sist gang måtte vi rive opp hele gulvet, kjipt",
+  "vi skrev etasje og rom på pallene når de kom og plutselig slapp vi å lete etter ting hele dagen, burde gjøres overalt egentlig",
+  "prøvde å få gipsen ferdig kappa fra leverandøren og det ble mye mindre søppel og støv, anbefales",
+  "tips ta bilde av alle rør og kabler i veggen før du lukker den så slipper du å gjette hvor ting er etterpå",
+  "eh vi brukte en sånn laser i stedet for snor når vi satte opp veggene og det gikk mye fortere og ble rettere",
+];
+
 export default function ExperienceReportPage() {
   const location = useLocation();
   const [description, setDescription] = useState<string>(
@@ -68,8 +77,14 @@ export default function ExperienceReportPage() {
           <div className="mb-4 flex gap-4">
             <button
               type="button"
-              disabled
-              className="flex-1 cursor-not-allowed rounded-xl border border-neutral-500 p-4 text-[#005bc4]"
+              onClick={() =>
+                setDescription(
+                  DICTATION_EXAMPLES[
+                    Math.floor(Math.random() * DICTATION_EXAMPLES.length)
+                  ] ?? "",
+                )
+              }
+              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
               Dikter
             </button>

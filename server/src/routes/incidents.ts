@@ -30,8 +30,15 @@ incidentRoutes.get("/:id", (c) => {
 incidentRoutes.patch("/:id", async (c) => {
   const incident = getIncident(c.req.param("id"));
   if (!incident) return c.notFound();
-  const { description, status, category, cause, project, anonymous } =
-    await c.req.json();
+  const {
+    description,
+    status,
+    category,
+    cause,
+    project,
+    anonymous,
+    reporterName,
+  } = await c.req.json();
   if (category !== undefined && !categories.includes(category))
     return c.json({ error: "Ugyldig kategori" }, 400);
   if (cause !== undefined && !causes.includes(cause))
@@ -49,6 +56,8 @@ incidentRoutes.patch("/:id", async (c) => {
   if (cause !== undefined) incident.cause = cause;
   if (project !== undefined) incident.project = project;
   if (anonymous !== undefined) incident.anonymous = anonymous === true;
+  if (typeof reporterName === "string") incident.reporterName = reporterName;
+  if (incident.anonymous) incident.reporterName = null;
   updateIncident(incident);
   return c.json(incident);
 });

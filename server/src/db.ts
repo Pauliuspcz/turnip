@@ -31,3 +31,5 @@ function addColumnIfMissing(table: string, column: string, type: string) {
 
 addColumnIfMissing("incidents", "project", "TEXT");
 addColumnIfMissing("experiences", "project", "TEXT");
+addColumnIfMissing("experiences", "reporter_name", "TEXT");
+addColumnIfMissing("incidents", "reporter_name", "TEXT");

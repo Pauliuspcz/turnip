@@ -1,3 +1,5 @@
+import { CURRENT_USER_NAME } from "./incidents.js";
+
 export type Experience = {
   id: string;
   reference: string;
@@ -6,6 +8,7 @@ export type Experience = {
   project: string | null;
   status: "draft" | "submitted";
   anonymous: boolean;
+  reporterName: string | null;
 };
 
 export type ExperienceSuggestion = { summary: string; category: string };
@@ -41,6 +44,7 @@ export async function submitExperience(
       project: experience.project,
       status: "submitted",
       anonymous: experience.anonymous,
+      reporterName: experience.anonymous ? null : CURRENT_USER_NAME,
     }),
   });
   if (res.ok) return null;

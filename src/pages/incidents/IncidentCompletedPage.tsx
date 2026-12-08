@@ -50,8 +50,17 @@ export default function IncidentCompletedPage() {
 
             <p>{projectName}</p>
 
-            {incident.anonymous && (
+            {incident.anonymous ? (
               <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
+            ) : (
+              <div className="mt-3">
+                <p className="font-semibold text-[#263e30]">
+                  Sendt av {incident.reporterName}
+                </p>
+                <p className="text-sm text-neutral-700">
+                  Vi gir deg tilbakemelding snarest mulig.
+                </p>
+              </div>
             )}
           </div>
         )}

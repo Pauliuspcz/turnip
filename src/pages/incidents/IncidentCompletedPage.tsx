@@ -1,15 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
-import type { Incident } from "../../api/incidents.js";
+import {
+  getProjects,
+  type Incident,
+  type Project,
+} from "../../api/incidents.js";
 import logo from "../../assets/turnip-logo.png";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function IncidentCompletedPage() {
   const { id } = useParams();
   const [incident, setIncident] = useState<Incident | null>(null);
   const location = useLocation();
 
-  const project = location.state?.project ?? "bygg-a";
-  const projectName = project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
+  const [projects, setProjects] = useState<Project[]>([]);
+  const project = incident?.project ?? location.state?.project ?? "bygg-a";
+  const projectName = projects.find((p) => p.id === project)?.name ?? "";
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   useEffect(() => {
     fetch(`/api/incidents/${id}`)
@@ -38,12 +48,25 @@ export default function IncidentCompletedPage() {
             <p className="mb-4 whitespace-pre-wrap text-[#263e30]">
               {incident.description}
             </p>
-
             <p>{projectName}</p>
 
-            {incident.anonymous && (
+            {incident.anonymous ? (
               <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
+            ) : (
+              <div className="mt-3">
+                <p className="font-semibold text-[#263e30]">
+                  Sendt av {incident.reporterName}
+                </p>
+                <p className="text-sm text-neutral-700">
+                  Vi gir deg tilbakemelding snarest mulig.
+                </p>
+              </div>
             )}
+          </div>
+        )}
+        {incident?.image && (
+          <div className="mt-4">
+            <ImageCard name={incident.image} />
           </div>
         )}
 

@@ -4,17 +4,22 @@ import {
   getCategories,
   getCauses,
   getIncident,
+  CURRENT_USER_NAME,
+  getProjects,
   type Incident,
+  type Project,
   submitIncident,
   suggestIncident,
 } from "../../api/incidents.js";
 import SelectField from "../../components/SelectField.js";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function IncidentControlPage() {
   const { id } = useParams();
   const [incident, setIncident] = useState<Incident | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [causes, setCauses] = useState<string[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [error, setError] = useState("");
   const [suggestError, setSuggestError] = useState("");
   const [suggesting, setSuggesting] = useState(false);
@@ -26,7 +31,15 @@ export default function IncidentControlPage() {
     if (!id) return;
     setSuggesting(true);
     getIncident(id)
-      .then(setIncident)
+      .then((i) =>
+        setIncident(
+          i && {
+            ...i,
+            project: location.state?.project ?? null,
+            image: location.state?.image ?? null,
+          },
+        ),
+      )
       .then(() => suggestIncident(id))
       .then((result) => {
         if (!result.ok) return setSuggestError(result.error);
@@ -46,6 +59,7 @@ export default function IncidentControlPage() {
   useEffect(() => {
     getCategories().then(setCategories);
     getCauses().then(setCauses);
+    getProjects().then(setProjects);
   }, []);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
@@ -54,7 +68,11 @@ export default function IncidentControlPage() {
     const error = await submitIncident(incident);
     if (error) return setError(error);
     navigate(`/incident/completed/${id}`, {
-      state: location.state,
+      state: {
+        ...location.state,
+        project: incident.project,
+        image: incident.image,
+      },
     });
   }
 
@@ -63,7 +81,11 @@ export default function IncidentControlPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link
           to="/incident"
-          state={location.state}
+          state={{
+            ...location.state,
+            project: incident?.project,
+            image: incident?.image,
+          }}
           className="mb-8 inline-block hover:underline"
         >
           ‹ Tilbake
@@ -156,7 +178,25 @@ export default function IncidentControlPage() {
                 </span>
               </label>
             </div>
-
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label className="block">
+                <span className="mb-1 block text-xs">Prosjekt</span>
+                <select
+                  required
+                  value={incident.project ?? ""}
+                  onChange={(e) =>
+                    setIncident({ ...incident, project: e.target.value })
+                  }
+                  className="w-full cursor-pointer bg-transparent py-1 text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <div className="mb-4 rounded-xl bg-neutral-200 p-5">
               <label className="mb-5 flex cursor-pointer items-center justify-between">
                 Send anonymt
@@ -183,12 +223,29 @@ export default function IncidentControlPage() {
                 </span>
               </label>
 
-              <p className="text-sm text-neutral-700">
-                Når du melder inn anonymt, kan du ikke motta personlig
-                tilbakemelding eller bli kontaktet for oppfølging.
-              </p>
+              {incident.anonymous ? (
+                <p className="text-sm text-neutral-700">
+                  Når du melder inn anonymt, kan du ikke motta personlig
+                  tilbakemelding eller bli kontaktet for oppfølging.
+                </p>
+              ) : (
+                <>
+                  <p className="mb-1 text-sm font-semibold text-[#263e30]">
+                    {CURRENT_USER_NAME}
+                  </p>
+                  <p className="text-sm text-neutral-700">
+                    Du kan få personlig tilbakemelding og bli kontaktet for
+                    oppfølging.
+                  </p>
+                </>
+              )}
             </div>
-
+            {incident.image && (
+              <ImageCard
+                name={incident.image}
+                onRemove={() => setIncident({ ...incident, image: null })}
+              />
+            )}
             {error && <p className="mb-4 text-red-700">{error}</p>}
 
             <button

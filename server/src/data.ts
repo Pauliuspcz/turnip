@@ -37,6 +37,11 @@ export const experienceCategories = [
   "Annet",
 ];
 
+export const projects = [
+  { id: "bygg-a", name: "Bygg A (1042)" },
+  { id: "bygg-b", name: "Bygg B (1078)" },
+];
+
 export const incidents: Incident[] = [];
 export const experiences: Experience[] = [];
 
@@ -47,8 +52,11 @@ function toIncident(row: Record<string, any>): Incident {
     description: row.description,
     category: row.category,
     cause: row.cause,
+    project: row.project,
     status: row.status,
     anonymous: row.anonymous === 1,
+    reporterName: row.reporter_name,
+    image: row.image,
     createdAt: row.created_at,
   };
 }
@@ -76,13 +84,16 @@ export function listIncidents(): Incident[] {
 
 export function updateIncident(i: Incident): void {
   db.prepare(
-    "UPDATE incidents SET description = ?, category = ?, cause = ?, status = ?, anonymous = ? WHERE id = ?",
+    "UPDATE incidents SET description = ?, category = ?, cause = ?, project = ?, status = ?, anonymous = ?, reporter_name = ?, image = ? WHERE id = ?",
   ).run(
     i.description,
     i.category,
     i.cause,
+    i.project,
     i.status,
     i.anonymous ? 1 : 0,
+    i.reporterName,
+    i.image,
     i.id,
   );
 }
@@ -93,8 +104,11 @@ function toExperience(row: Record<string, any>): Experience {
     reference: `ERF-${row.id.slice(0, 8).toUpperCase()}`,
     description: row.description,
     category: row.category,
+    project: row.project,
     status: row.status,
     anonymous: row.anonymous === 1,
+    reporterName: row.reporter_name,
+    image: row.image,
     createdAt: row.created_at,
   };
 }
@@ -122,6 +136,15 @@ export function listExperiences(): Experience[] {
 
 export function updateExperience(e: Experience): void {
   db.prepare(
-    "UPDATE experiences SET description = ?, category = ?, status = ?, anonymous = ? WHERE id = ?",
-  ).run(e.description, e.category, e.status, e.anonymous ? 1 : 0, e.id);
+    "UPDATE experiences SET description = ?, category = ?, project = ?, status = ?, anonymous = ?, reporter_name = ?, image = ? WHERE id = ?",
+  ).run(
+    e.description,
+    e.category,
+    e.project,
+    e.status,
+    e.anonymous ? 1 : 0,
+    e.reporterName,
+    e.image,
+    e.id,
+  );
 }

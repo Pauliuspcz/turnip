@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
 import { type Experience, getExperience } from "../../api/experiences.js";
+import { getProjects, type Project } from "../../api/incidents.js";
 import logo from "../../assets/turnip-logo.png";
+import ImageCard from "../../components/ImageCard.js";
 
 export default function ExperienceCompleted() {
   const { id } = useParams();
   const [experience, setExperience] = useState<Experience | null>(null);
   const location = useLocation();
 
-  const project = location.state?.project ?? "bygg-a";
-  const projectName = project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
+  const [projects, setProjects] = useState<Project[]>([]);
+  const project = experience?.project ?? location.state?.project ?? "bygg-a";
+  const projectName = projects.find((p) => p.id === project)?.name ?? "";
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   useEffect(() => {
     if (id) getExperience(id).then(setExperience);
@@ -37,9 +44,24 @@ export default function ExperienceCompleted() {
 
             <p>{projectName}</p>
 
-            {experience.anonymous && (
+            {experience.anonymous ? (
               <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
+            ) : (
+              <div className="mt-3">
+                <p className="font-semibold text-[#263e30]">
+                  Sendt av {experience.reporterName}
+                </p>
+                <p className="text-sm text-neutral-700">
+                  Vi tar kontakt hvis vi har spørsmål
+                </p>
+              </div>
             )}
+          </div>
+        )}
+
+        {experience?.image && (
+          <div className="mt-4">
+            <ImageCard name={experience.image} />
           </div>
         )}
 

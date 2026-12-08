@@ -4,8 +4,11 @@ export type Incident = {
   description: string;
   category: string | null;
   cause: string | null;
+  project: string | null;
   status: "draft" | "submitted";
   anonymous: boolean;
+  reporterName: string | null;
+  image: string | null;
 };
 
 export async function getIncident(id: string): Promise<Incident | null> {
@@ -21,6 +24,16 @@ export async function getCauses(): Promise<string[]> {
   return (await fetch("/api/causes")).json();
 }
 
+export type Project = { id: string; name: string };
+
+export async function getProjects(): Promise<Project[]> {
+  return (await fetch("/api/projects")).json();
+}
+
+export const CURRENT_USER_NAME = "Ingrid Hansen (eksempel)";
+export const EXAMPLE_IMAGE = "bilde.png";
+export const imageUrl = (name: string) => `/example/${name}`;
+
 export async function submitIncident(
   incident: Incident,
 ): Promise<string | null> {
@@ -31,8 +44,11 @@ export async function submitIncident(
       description: incident.description,
       category: incident.category,
       cause: incident.cause,
+      project: incident.project,
       status: "submitted",
       anonymous: incident.anonymous,
+      reporterName: incident.anonymous ? null : CURRENT_USER_NAME,
+      image: incident.image,
     }),
   });
   if (res.ok) return null;

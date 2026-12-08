@@ -1,9 +1,15 @@
 import { Link } from "react-router";
 import logo from "../assets/turnip-logo.png";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getProjects, type Project } from "../api/incidents.js";
 
 export default function FrontPage() {
   const [project, setProject] = useState("bygg-a");
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   return (
     <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
@@ -26,8 +32,11 @@ export default function FrontPage() {
             onChange={(event) => setProject(event.target.value)}
             className="w-full cursor-pointer bg-white py-1 text-base focus-visible:outline-2 focus-visible:outline-blue-600"
           >
-            <option value="bygg-a">Bygg A (1042)</option>
-            <option value="bygg-b">Bygg B (1078)</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
           </select>
         </div>
 

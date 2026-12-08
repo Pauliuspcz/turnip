@@ -1,5 +1,20 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
+import {
+  EXAMPLE_IMAGE,
+  getProjects,
+  type Project,
+} from "../../api/incidents.js";
+import ImageCard from "../../components/ImageCard.js";
+
+const DICTATION_EXAMPLES = [
+  "jeg så i dag tidlig holdt jeg på å gå på trynet av stillaset ved bygg 321 typ planken vippa fordi noen skruer var løse eller borte helt, gikk bra men noen må sjekke det der",
+  "eh armeringa i dekket på tredje stemmer jo ikke med tegningene i det hele tatt så vi stoppa støpinga, noen må se på det før vi kan fortsette",
+  "kompisen min kutta seg på hånda på glass som lå i trappa, fikk plaster og sånn men det ligger fortsatt glass der og ingen har ryddet",
+  "gipsplatene kom en dag for seint og halvparten var våte liksom, har lagt de til side men vet ikke hvem som skal ringe leverandøren",
+  "gravemaskina tok en kabel ved innkjøringa som ikke sto på kartet, ingen skada men strømmen i brakka røk så nå har vi ikke kaffe engang",
+  "noen har fjerna rekkverket på andre etasje og ikke satt det opp igjen, holdt på å rygge utfor med trillebåra",
+];
 
 export default function IncidentReportPage() {
   const location = useLocation();
@@ -9,8 +24,17 @@ export default function IncidentReportPage() {
   const [openedAt] = useState(() => new Date());
   const navigate = useNavigate();
 
-  const projectName =
-    location.state?.project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
+  const [project, setProject] = useState<string>(
+    location.state?.project ?? "bygg-a",
+  );
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [image, setImage] = useState<string | null>(
+    location.state?.image ?? null,
+  );
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,7 +45,7 @@ export default function IncidentReportPage() {
     });
     const incident = await res.json();
     navigate(`/incident/control/${incident.id}`, {
-      state: { ...location.state, description },
+      state: { ...location.state, description, project, image },
     });
   }
 
@@ -58,24 +82,46 @@ export default function IncidentReportPage() {
           <div className="mb-4 flex gap-4">
             <button
               type="button"
-              disabled
-              className="flex-1 cursor-not-allowed rounded-xl border border-neutral-500 p-4 text-[#005bc4]"
+              onClick={() =>
+                setDescription(
+                  DICTATION_EXAMPLES[
+                    Math.floor(Math.random() * DICTATION_EXAMPLES.length)
+                  ] ?? "",
+                )
+              }
+              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
               Dikter
             </button>
 
             <button
               type="button"
-              disabled
-              className="flex-1 cursor-not-allowed rounded-xl border border-neutral-500 p-4 text-[#005bc4]"
+              onClick={() => setImage(EXAMPLE_IMAGE)}
+              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
               Legg til bilde
             </button>
           </div>
-
+          {image && <ImageCard name={image} onRemove={() => setImage(null)} />}
           <div className="mb-5 rounded-xl border border-neutral-500 p-4">
-            <p className="mb-1 text-xs text-neutral-600">Prosjekt</p>
-            <p>{projectName}</p>
+            <label
+              htmlFor="project"
+              className="mb-1 block text-xs text-neutral-600"
+            >
+              Prosjekt
+            </label>
+            <select
+              id="project"
+              value={project}
+              onChange={(e) => setProject(e.target.value)}
+              className="w-full cursor-pointer bg-white py-1 text-base focus-visible:outline-2 focus-visible:outline-blue-600"
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex gap-4">

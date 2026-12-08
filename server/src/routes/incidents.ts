@@ -5,6 +5,7 @@ import {
   createIncident,
   getIncident,
   listIncidents,
+  projects,
   updateIncident,
 } from "../data.js";
 import { generateIncidentSuggestion, MIN_DESCRIPTION_LENGTH } from "../ai.js";
@@ -29,20 +30,24 @@ incidentRoutes.get("/:id", (c) => {
 incidentRoutes.patch("/:id", async (c) => {
   const incident = getIncident(c.req.param("id"));
   if (!incident) return c.notFound();
-  const { description, status, category, cause, anonymous } =
+  const { description, status, category, cause, project, anonymous } =
     await c.req.json();
   if (category !== undefined && !categories.includes(category))
     return c.json({ error: "Ugyldig kategori" }, 400);
   if (cause !== undefined && !causes.includes(cause))
     return c.json({ error: "Ugyldig årsak" }, 400);
+  if (project !== undefined && !projects.some((p) => p.id === project))
+    return c.json({ error: "Ugyldig prosjekt" }, 400);
   const nextCategory = category !== undefined ? category : incident.category;
   const nextCause = cause !== undefined ? cause : incident.cause;
-  if (status === "submitted" && (!nextCategory || !nextCause))
-    return c.json({ error: "Kategori og årsak må velges" }, 400);
+  const nextProject = project !== undefined ? project : incident.project;
+  if (status === "submitted" && (!nextCategory || !nextCause || !nextProject))
+    return c.json({ error: "Kategori, årsak og prosjekt må velges" }, 400);
   if (description !== undefined) incident.description = description;
   if (status !== undefined) incident.status = status;
   if (category !== undefined) incident.category = category;
   if (cause !== undefined) incident.cause = cause;
+  if (project !== undefined) incident.project = project;
   if (anonymous !== undefined) incident.anonymous = anonymous === true;
   updateIncident(incident);
   return c.json(incident);

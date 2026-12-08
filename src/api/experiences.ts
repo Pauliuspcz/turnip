@@ -3,6 +3,7 @@ export type Experience = {
   reference: string;
   description: string;
   category: string | null;
+  project: string | null;
   status: "draft" | "submitted";
   anonymous: boolean;
 };
@@ -37,6 +38,7 @@ export async function submitExperience(
     body: JSON.stringify({
       description: experience.description,
       category: experience.category,
+      project: experience.project,
       status: "submitted",
       anonymous: experience.anonymous,
     }),

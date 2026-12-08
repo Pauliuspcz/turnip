@@ -4,7 +4,9 @@ import {
   getCategories,
   getCauses,
   getIncident,
+  getProjects,
   type Incident,
+  type Project,
   submitIncident,
   suggestIncident,
 } from "../../api/incidents.js";
@@ -15,6 +17,7 @@ export default function IncidentControlPage() {
   const [incident, setIncident] = useState<Incident | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [causes, setCauses] = useState<string[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [error, setError] = useState("");
   const [suggestError, setSuggestError] = useState("");
   const [suggesting, setSuggesting] = useState(false);
@@ -26,7 +29,9 @@ export default function IncidentControlPage() {
     if (!id) return;
     setSuggesting(true);
     getIncident(id)
-      .then(setIncident)
+      .then((i) =>
+        setIncident(i && { ...i, project: location.state?.project ?? null }),
+      )
       .then(() => suggestIncident(id))
       .then((result) => {
         if (!result.ok) return setSuggestError(result.error);
@@ -46,6 +51,7 @@ export default function IncidentControlPage() {
   useEffect(() => {
     getCategories().then(setCategories);
     getCauses().then(setCauses);
+    getProjects().then(setProjects);
   }, []);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
@@ -54,7 +60,7 @@ export default function IncidentControlPage() {
     const error = await submitIncident(incident);
     if (error) return setError(error);
     navigate(`/incident/completed/${id}`, {
-      state: location.state,
+      state: { ...location.state, project: incident.project },
     });
   }
 
@@ -63,7 +69,7 @@ export default function IncidentControlPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link
           to="/incident"
-          state={location.state}
+          state={{ ...location.state, project: incident?.project }}
           className="mb-8 inline-block hover:underline"
         >
           ‹ Tilbake
@@ -156,7 +162,25 @@ export default function IncidentControlPage() {
                 </span>
               </label>
             </div>
-
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label className="block">
+                <span className="mb-1 block text-xs">Prosjekt</span>
+                <select
+                  required
+                  value={incident.project ?? ""}
+                  onChange={(e) =>
+                    setIncident({ ...incident, project: e.target.value })
+                  }
+                  className="w-full cursor-pointer bg-transparent py-1 text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <div className="mb-4 rounded-xl bg-neutral-200 p-5">
               <label className="mb-5 flex cursor-pointer items-center justify-between">
                 Send anonymt

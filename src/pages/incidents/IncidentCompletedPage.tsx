@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useLocation } from "react-router";
-import type { Incident } from "../../api/incidents.js";
+import {
+  getProjects,
+  type Incident,
+  type Project,
+} from "../../api/incidents.js";
 import logo from "../../assets/turnip-logo.png";
 
 export default function IncidentCompletedPage() {
@@ -8,8 +12,13 @@ export default function IncidentCompletedPage() {
   const [incident, setIncident] = useState<Incident | null>(null);
   const location = useLocation();
 
-  const project = location.state?.project ?? "bygg-a";
-  const projectName = project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
+  const [projects, setProjects] = useState<Project[]>([]);
+  const project = incident?.project ?? location.state?.project ?? "bygg-a";
+  const projectName = projects.find((p) => p.id === project)?.name ?? "";
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   useEffect(() => {
     fetch(`/api/incidents/${id}`)

@@ -4,6 +4,7 @@ import {
   experienceCategories,
   getExperience,
   listExperiences,
+  projects,
   updateExperience,
 } from "../data.js";
 import { generateExperienceSuggestion, MIN_DESCRIPTION_LENGTH } from "../ai.js";
@@ -29,15 +30,20 @@ experienceRoutes.get("/:id", (c) => {
 experienceRoutes.patch("/:id", async (c) => {
   const experience = getExperience(c.req.param("id"));
   if (!experience) return c.notFound();
-  const { description, status, category, anonymous } = await c.req.json();
+  const { description, status, category, project, anonymous } =
+    await c.req.json();
   if (category !== undefined && !experienceCategories.includes(category))
     return c.json({ error: "Ugyldig kategori" }, 400);
+  if (project !== undefined && !projects.some((p) => p.id === project))
+    return c.json({ error: "Ugyldig prosjekt" }, 400);
   const nextCategory = category !== undefined ? category : experience.category;
-  if (status === "submitted" && !nextCategory)
-    return c.json({ error: "Kategori må velges" }, 400);
+  const nextProject = project !== undefined ? project : experience.project;
+  if (status === "submitted" && (!nextCategory || !nextProject))
+    return c.json({ error: "Kategori og prosjekt må velges" }, 400);
   if (description !== undefined) experience.description = description;
   if (status !== undefined) experience.status = status;
   if (category !== undefined) experience.category = category;
+  if (project !== undefined) experience.project = project;
   if (anonymous !== undefined) experience.anonymous = anonymous === true;
   updateExperience(experience);
   return c.json(experience);

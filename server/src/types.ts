@@ -6,6 +6,7 @@ export type Incident = {
   description: string;
   category: string | null;
   cause: string | null;
+  project: string | null;
   status: Status;
   anonymous: boolean;
   createdAt: string;
@@ -16,6 +17,7 @@ export type Experience = {
   reference: string;
   description: string;
   category: string | null;
+  project: string | null;
   status: Status;
   anonymous: boolean;
   createdAt: string;

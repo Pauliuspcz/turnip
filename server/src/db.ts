@@ -22,3 +22,12 @@ db.exec(`
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 `);
+
+function addColumnIfMissing(table: string, column: string, type: string) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!columns.some((c) => c.name === column))
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+
+addColumnIfMissing("incidents", "project", "TEXT");
+addColumnIfMissing("experiences", "project", "TEXT");

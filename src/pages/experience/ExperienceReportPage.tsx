@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { getProjects, type Project } from "../../api/incidents.js";
 
 export default function ExperienceReportPage() {
   const location = useLocation();
@@ -9,8 +10,14 @@ export default function ExperienceReportPage() {
   const [openedAt] = useState(() => new Date());
   const navigate = useNavigate();
 
-  const projectName =
-    location.state?.project === "bygg-b" ? "Bygg B (1078)" : "Bygg A (1042)";
+  const [project, setProject] = useState<string>(
+    location.state?.project ?? "bygg-a",
+  );
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    getProjects().then(setProjects);
+  }, []);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,7 +29,7 @@ export default function ExperienceReportPage() {
     if (!res.ok) return;
     const experience = await res.json();
     navigate(`/experience/control/${experience.id}`, {
-      state: { ...location.state, description },
+      state: { ...location.state, description, project },
     });
   }
 
@@ -77,8 +84,24 @@ export default function ExperienceReportPage() {
           </div>
 
           <div className="mb-5 rounded-xl border border-neutral-500 p-4">
-            <p className="mb-1 text-xs text-neutral-600">Prosjekt</p>
-            <p className="text-[#263e30]">{projectName}</p>
+            <label
+              htmlFor="project"
+              className="mb-1 block text-xs text-neutral-600"
+            >
+              Prosjekt
+            </label>
+            <select
+              id="project"
+              value={project}
+              onChange={(e) => setProject(e.target.value)}
+              className="w-full cursor-pointer bg-white py-1 text-base text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex gap-4">

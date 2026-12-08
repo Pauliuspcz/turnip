@@ -7,12 +7,14 @@ import {
   submitExperience,
   suggestExperience,
 } from "../../api/experiences.js";
+import { getProjects, type Project } from "../../api/incidents.js";
 import SelectField from "../../components/SelectField.js";
 
 export default function ExperienceControlPage() {
   const { id } = useParams();
   const [experience, setExperience] = useState<Experience | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [error, setError] = useState("");
   const [suggestError, setSuggestError] = useState("");
   const [suggesting, setSuggesting] = useState(false);
@@ -23,7 +25,9 @@ export default function ExperienceControlPage() {
     if (!id) return;
     setSuggesting(true);
     getExperience(id)
-      .then(setExperience)
+      .then((e) =>
+        setExperience(e && { ...e, project: location.state?.project ?? null }),
+      )
       .then(() => suggestExperience(id))
       .then((result) => {
         if (!result.ok) return setSuggestError(result.error);
@@ -41,6 +45,7 @@ export default function ExperienceControlPage() {
 
   useEffect(() => {
     getExperienceCategories().then(setCategories);
+    getProjects().then(setProjects);
   }, []);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
@@ -49,7 +54,7 @@ export default function ExperienceControlPage() {
     const error = await submitExperience(experience);
     if (error) return setError(error);
     navigate(`/experience/completed/${id}`, {
-      state: location.state,
+      state: { ...location.state, project: experience.project },
     });
   }
 
@@ -58,7 +63,7 @@ export default function ExperienceControlPage() {
       <div className="mx-auto w-full max-w-2xl">
         <Link
           to="/experience"
-          state={location.state}
+          state={{ ...location.state, project: experience?.project }}
           className="mb-8 inline-block hover:underline"
         >
           ‹ Tilbake
@@ -129,7 +134,25 @@ export default function ExperienceControlPage() {
                 </span>
               </label>
             </div>
-
+            <div className="mb-3 rounded-xl border border-neutral-500 p-4">
+              <label className="block">
+                <span className="mb-1 block text-xs">Prosjekt</span>
+                <select
+                  required
+                  value={experience.project ?? ""}
+                  onChange={(e) =>
+                    setExperience({ ...experience, project: e.target.value })
+                  }
+                  className="w-full cursor-pointer bg-transparent py-1 text-[#263e30] focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <div className="mb-4 rounded-xl bg-neutral-200 p-5">
               <label className="mb-5 flex cursor-pointer items-center justify-between">
                 Send anonymt

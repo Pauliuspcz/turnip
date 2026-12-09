@@ -28,6 +28,7 @@ export default function IncidentControlPage() {
   const [loadError, setLoadError] = useState("");
   const [optionsLoading, setOptionsLoading] = useState(true);
   const [optionsError, setOptionsError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -150,16 +151,33 @@ export default function IncidentControlPage() {
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!incident) return;
-    const error = await submitIncident(incident);
-    if (error) return setError(error);
-    navigate(`/incident/completed/${id}`, {
-      state: {
-        ...location.state,
-        project: incident.project,
-        image: incident.image,
-      },
-    });
+
+    if (!incident || isSubmitting) return;
+
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const submitError = await submitIncident(incident);
+
+      if (submitError) {
+        setError(submitError);
+        return;
+      }
+
+      navigate(`/incident/completed/${incident.id}`, {
+        state: {
+          ...location.state,
+          project: incident.project,
+          image: incident.image,
+        },
+      });
+    } catch (error) {
+      console.error("Failed to submit incident:", error);
+      setError("Kunne ikke sende inn avviket. Prøv igjen.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -351,14 +369,23 @@ export default function IncidentControlPage() {
                 onRemove={() => setIncident({ ...incident, image: null })}
               />
             )}
-            {error && <p className="mb-4 text-red-700">{error}</p>}
+            {error && (
+              <p role="alert" className="mb-4 text-red-700">
+                {error}
+              </p>
+            )}
 
             <button
-              disabled={optionsLoading || Boolean(optionsError) || suggesting}
+              disabled={
+                isSubmitting ||
+                optionsLoading ||
+                Boolean(optionsError) ||
+                suggesting
+              }
               type="submit"
               className="w-full cursor-pointer rounded-xl bg-[#005bc4] p-4 text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Send inn
+              {isSubmitting ? "Sender inn..." : "Send inn"}
             </button>
           </form>
         ) : (

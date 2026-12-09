@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
-import { FaRegCircleLeft } from "react-icons/fa6";
+import { FaRegCircleLeft, FaMicrophone, FaRegImage } from "react-icons/fa6";
 import {
   EXAMPLE_IMAGE,
   getProjects,
@@ -108,16 +108,18 @@ export default function IncidentReportPage() {
                   ] ?? "",
                 )
               }
-              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
+              <FaMicrophone size={20} />
               Dikter
             </button>
 
             <button
               type="button"
               onClick={() => setImage(EXAMPLE_IMAGE)}
-              className="flex-1 cursor-pointer rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
+              className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-500 p-4 text-[#005bc4] hover:bg-gray-50"
             >
+              <FaRegImage size={20} />
               Legg til bilde
             </button>
           </div>

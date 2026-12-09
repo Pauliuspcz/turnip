@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
+import { FaRegCircleLeft } from "react-icons/fa6";
 import {
   EXAMPLE_IMAGE,
   getProjects,
@@ -53,7 +54,7 @@ export default function IncidentReportPage() {
     <main className="min-h-dvh bg-white px-6 py-12 font-sans text-black">
       <div className="mx-auto w-full max-w-2xl">
         <Link to="/" className="mb-8 inline-block hover:underline">
-          ‹ Tilbake
+          <FaRegCircleLeft className="size-8 text-[#005bc4] dark:text-[#005bc4]" />
         </Link>
 
         <p className="mb-2 text-sm">Steg 1/2</p>

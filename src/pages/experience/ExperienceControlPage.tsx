@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router";
+import { FaRegCircleLeft } from "react-icons/fa6";
 import {
   type Experience,
   getExperience,
@@ -85,7 +86,7 @@ export default function ExperienceControlPage() {
           }}
           className="mb-8 inline-block hover:underline"
         >
-          ‹ Tilbake
+          <FaRegCircleLeft className="size-8 text-[#005bc4] dark:text-[#005bc4]" />
         </Link>
 
         <p className="mb-2 text-sm">Steg 2/2</p>

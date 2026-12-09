@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router";
 import {
   EXAMPLE_IMAGE,
   getProjects,
+  createIncident,
   type Project,
 } from "../../api/incidents.js";
 import ImageCard from "../../components/ImageCard.js";
@@ -31,22 +32,39 @@ export default function IncidentReportPage() {
   const [image, setImage] = useState<string | null>(
     location.state?.image ?? null,
   );
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [projectsError, setProjectsError] = useState<string | null>(null);
 
   useEffect(() => {
-    getProjects().then(setProjects);
+    getProjects()
+      .then(setProjects)
+      .catch((error) => {
+        console.error("Failed to load projects:", error);
+        setProjectsError("Kunne ikke laste Prosjekter.");
+      });
   }, []);
 
   async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const res = await fetch("/api/incidents", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ description }),
-    });
-    const incident = await res.json();
-    navigate(`/incident/control/${incident.id}`, {
-      state: { ...location.state, description, project, image },
-    });
+
+    if (isSubmitting) return;
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const incident = await createIncident(description);
+
+      navigate(`/incident/control/${incident.id}`, {
+        state: { ...location.state, description, project, image },
+      });
+    } catch (error) {
+      console.error("Failed to create incident:", error);
+      setSubmitError("Kunne ikke opprette avvik. Prøv igjen.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -122,6 +140,11 @@ export default function IncidentReportPage() {
                 </option>
               ))}
             </select>
+            {projectsError && (
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                {projectsError}
+              </p>
+            )}
           </div>
 
           <div className="flex gap-4">
@@ -148,11 +171,18 @@ export default function IncidentReportPage() {
             </div>
           </div>
 
+          {submitError && (
+            <p role="alert" className="mt-4 text-sm text-red-600">
+              {submitError}
+            </p>
+          )}
+
           <button
             type="submit"
+            disabled={isSubmitting}
             className="mt-16 w-full cursor-pointer rounded-xl bg-[#005bc4] p-4 text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           >
-            Neste
+            {isSubmitting ? "Oppretter avvik" : "Neste"}
           </button>
         </form>
       </div>

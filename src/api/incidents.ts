@@ -11,6 +11,12 @@ export type Incident = {
   image: string | null;
 };
 
+function checkResponse(res: Response): void {
+  if (!res.ok) {
+    throw new Error(`HTTP error: ${res.status}`);
+  }
+}
+
 export async function getIncident(id: string): Promise<Incident | null> {
   const res = await fetch(`/api/incidents/${id}`);
   return res.ok ? res.json() : null;
@@ -27,12 +33,42 @@ export async function getCauses(): Promise<string[]> {
 export type Project = { id: string; name: string };
 
 export async function getProjects(): Promise<Project[]> {
-  return (await fetch("/api/projects")).json();
+  const res = await fetch("/api/projects");
+
+  checkResponse(res);
+
+  return res.json();
 }
 
 export const CURRENT_USER_NAME = "Ingrid Hansen (eksempel)";
 export const EXAMPLE_IMAGE = "bilde.png";
 export const imageUrl = (name: string) => `/example/${name}`;
+
+export async function createIncident(
+  description: string,
+): Promise<{ id: string }> {
+  const res = await fetch("/api/incidents", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ description }),
+  });
+
+  checkResponse(res);
+
+  const incident: unknown = await res.json();
+
+  if (
+    typeof incident !== "object" ||
+    incident === null ||
+    !("id" in incident) ||
+    typeof incident.id !== "string" ||
+    !incident.id.trim()
+  ) {
+    throw new Error("Invalid incident response");
+  }
+
+  return { id: incident.id };
+}
 
 export async function submitIncident(
   incident: Incident,

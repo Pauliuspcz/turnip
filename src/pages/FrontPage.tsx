@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import logo from "../assets/turnip-logo.png";
 import { useEffect, useState } from "react";
 import { getProjects, type Project } from "../api/incidents.js";
+import { FaTriangleExclamation, FaRegLightbulb } from "react-icons/fa6";
 
 export default function FrontPage() {
   const [project, setProject] = useState("bygg-a");
@@ -46,7 +47,10 @@ export default function FrontPage() {
             state={{ project }}
             className="block min-h-[154px] rounded-xl border border-red-400 bg-[#ffe5e2] p-5 text-left transition-colors hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           >
-            <h2 className="mb-3 text-xl font-semibold">Registrer avvik</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold">
+              <FaTriangleExclamation size={24} />
+              Registrer avvik
+            </h2>
             <p>Meld fra om noe som gikk galt.</p>
           </Link>
 
@@ -55,7 +59,10 @@ export default function FrontPage() {
             state={{ project }}
             className="block min-h-[154px] rounded-xl border border-yellow-500 bg-[#fff7d4] p-5 text-left transition-colors hover:bg-yellow-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
           >
-            <h2 className="mb-3 text-xl font-semibold">Del erfaring</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold">
+              <FaRegLightbulb size={24} />
+              Del erfaring
+            </h2>
             <p>Del noe andre kan lære av.</p>
           </Link>
         </div>

@@ -7,7 +7,7 @@ type Props = {
 
 export default function ImageCard({ name, onRemove }: Props) {
   return (
-    <div className="mb-4 flex items-center gap-4 rounded-xl border border-neutral-300 p-3">
+    <div className="mb-4 flex items-center gap-4 rounded-xl border border-neutral-500 p-3">
       <img
         src={imageUrl(name)}
         alt=""
@@ -21,7 +21,7 @@ export default function ImageCard({ name, onRemove }: Props) {
         <button
           type="button"
           onClick={onRemove}
-          className="cursor-pointer px-2 text-[#263e30] hover:underline"
+          className="cursor-pointer px-2 text-red-700 hover:underline"
         >
           Fjern
         </button>

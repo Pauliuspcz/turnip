@@ -206,7 +206,7 @@ export default function ExperienceControlPage() {
                 </p>
               ) : (
                 <>
-                  <p className="mb-1 text-sm font-semibold text-[#263e30]">
+                  <p className="mb-1 text-sm font-semibold text-black">
                     {CURRENT_USER_NAME}
                   </p>
                   <p className="text-sm text-neutral-700">

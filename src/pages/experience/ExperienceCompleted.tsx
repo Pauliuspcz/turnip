@@ -48,7 +48,7 @@ export default function ExperienceCompleted() {
               <p className="mt-3 font-semibold text-blue-800">Sendt anonymt</p>
             ) : (
               <div className="mt-3">
-                <p className="font-semibold text-[#263e30]">
+                <p className="font-semibold text-black">
                   Sendt av {experience.reporterName}
                 </p>
                 <p className="text-sm text-neutral-700">

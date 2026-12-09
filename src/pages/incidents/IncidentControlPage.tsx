@@ -26,6 +26,8 @@ export default function IncidentControlPage() {
   const [suggesting, setSuggesting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -109,9 +111,41 @@ export default function IncidentControlPage() {
   }, [id, location.state]);
 
   useEffect(() => {
-    getCategories().then(setCategories);
-    getCauses().then(setCauses);
-    getProjects().then(setProjects);
+    let cancelled = false;
+
+    async function loadOptions() {
+      setOptionsLoading(true);
+      setOptionsError("");
+
+      try {
+        const [categories, causes, projects] = await Promise.all([
+          getCategories(),
+          getCauses(),
+          getProjects(),
+        ]);
+
+        if (cancelled) return;
+
+        setCategories(categories);
+        setCauses(causes);
+        setProjects(projects);
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Failed to load options:", error);
+        setOptionsError(
+          "Kunne ikke laste valgmulighetene. Last inn siden på nytt.",
+        );
+      } finally {
+        if (!cancelled) setOptionsLoading(false);
+      }
+    }
+
+    loadOptions();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleSend(event: React.SubmitEvent<HTMLFormElement>) {
@@ -188,6 +222,17 @@ export default function IncidentControlPage() {
             {suggestError && (
               <p role="alert" className="mb-3 text-sm text-red-700">
                 {suggestError}
+              </p>
+            )}
+            {optionsLoading && (
+              <p role="status" className="mb-3 text-sm text-neutral-600">
+                Laster valgmuligheter...
+              </p>
+            )}
+
+            {optionsError && (
+              <p role="alert" className="mb-3 text-sm text-red-700">
+                {optionsError}
               </p>
             )}
             <div className="mb-3 rounded-xl border border-neutral-500 p-4">
@@ -309,8 +354,9 @@ export default function IncidentControlPage() {
             {error && <p className="mb-4 text-red-700">{error}</p>}
 
             <button
+              disabled={optionsLoading || Boolean(optionsError) || suggesting}
               type="submit"
-              className="w-full cursor-pointer rounded-xl bg-[#005bc4] p-4 text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+              className="w-full cursor-pointer rounded-xl bg-[#005bc4] p-4 text-white hover:bg-[#004ca3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Send inn
             </button>

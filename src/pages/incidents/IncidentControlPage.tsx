@@ -24,38 +24,89 @@ export default function IncidentControlPage() {
   const [error, setError] = useState("");
   const [suggestError, setSuggestError] = useState("");
   const [suggesting, setSuggesting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    if (!id) return;
-    setSuggesting(true);
-    getIncident(id)
-      .then((i) =>
-        setIncident(
-          i && {
-            ...i,
-            project: location.state?.project ?? null,
-            image: location.state?.image ?? null,
-          },
-        ),
-      )
-      .then(() => suggestIncident(id))
-      .then((result) => {
-        if (!result.ok) return setSuggestError(result.error);
+    let cancelled = false;
+
+    async function loadIncident() {
+      setLoading(true);
+      setLoadError("");
+      setSuggestError("");
+      setIncident(null);
+      setSuggesting(false);
+
+      if (!id) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const data = await getIncident(id);
+
+        if (cancelled) return;
+        if (!data) return;
+
+        setIncident({
+          ...data,
+          project: location.state?.project ?? data.project,
+          image: location.state?.image ?? data.image,
+        });
+
+        setSuggesting(true);
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Failed to load incident:", error);
+        setLoadError("Kunne ikke laste avviket. Prøv igjen.");
+        return;
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+
+      try {
+        const result = await suggestIncident(id);
+
+        if (cancelled) return;
+
+        if (!result.ok) {
+          setSuggestError(result.error);
+          return;
+        }
+
+        const { summary, category, cause } = result.suggestion;
+
         setIncident(
           (prev) =>
             prev && {
               ...prev,
-              description: result.suggestion.summary,
-              category: result.suggestion.category,
-              cause: result.suggestion.cause,
+              description: summary,
+              category,
+              cause,
             },
         );
-      })
-      .finally(() => setSuggesting(false));
-  }, [id]);
+      } catch (error) {
+        if (cancelled) return;
+
+        console.error("Failed to generate suggestion:", error);
+        setSuggestError(
+          "Kunne ikke generere forslag. Du kan fylle ut avviket manuelt.",
+        );
+      } finally {
+        if (!cancelled) setSuggesting(false);
+      }
+    }
+
+    loadIncident();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, location.state]);
 
   useEffect(() => {
     getCategories().then(setCategories);
@@ -101,7 +152,13 @@ export default function IncidentControlPage() {
 
         <h1 className="mb-6 text-3xl font-normal">Avviket</h1>
 
-        {incident ? (
+        {loading ? (
+          <p role="status">Laster avvik...</p>
+        ) : loadError ? (
+          <p role="alert" className="text-red-700">
+            {loadError}
+          </p>
+        ) : incident ? (
           <form onSubmit={handleSend}>
             <p className="mb-3">Forslag fra KI</p>
 
@@ -129,7 +186,9 @@ export default function IncidentControlPage() {
               />
             </div>
             {suggestError && (
-              <p className="mb-3 text-sm text-red-700">{suggestError}</p>
+              <p role="alert" className="mb-3 text-sm text-red-700">
+                {suggestError}
+              </p>
             )}
             <div className="mb-3 rounded-xl border border-neutral-500 p-4">
               <label className="block">

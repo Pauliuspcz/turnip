@@ -19,7 +19,14 @@ function checkResponse(res: Response): void {
 
 export async function getIncident(id: string): Promise<Incident | null> {
   const res = await fetch(`/api/incidents/${id}`);
-  return res.ok ? res.json() : null;
+
+  if (res.status === 404) {
+    return null;
+  }
+
+  checkResponse(res);
+
+  return res.json();
 }
 
 export async function getCategories(): Promise<string[]> {

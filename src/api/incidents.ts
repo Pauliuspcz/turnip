@@ -30,20 +30,22 @@ export async function getIncident(id: string): Promise<Incident | null> {
 }
 
 export async function getCategories(): Promise<string[]> {
-  return (await fetch("/api/categories")).json();
+  const res = await fetch("/api/categories");
+  checkResponse(res);
+  return res.json();
 }
 
 export async function getCauses(): Promise<string[]> {
-  return (await fetch("/api/causes")).json();
+  const res = await fetch("/api/causes");
+  checkResponse(res);
+  return res.json();
 }
 
 export type Project = { id: string; name: string };
 
 export async function getProjects(): Promise<Project[]> {
   const res = await fetch("/api/projects");
-
   checkResponse(res);
-
   return res.json();
 }
 

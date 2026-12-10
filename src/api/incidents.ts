@@ -108,7 +108,13 @@ export type SuggestResult =
 
 export async function suggestIncident(id: string): Promise<SuggestResult> {
   const res = await fetch(`/api/incidents/${id}/suggest`, { method: "POST" });
+  if (res.ok) {
+    const body = await res.json();
+    return { ok: true, suggestion: body };
+  }
   const body = await res.json().catch(() => null);
-  if (res.ok) return { ok: true, suggestion: body };
-  return { ok: false, error: body?.error ?? "Noe gikk galt" };
+  return {
+    ok: false,
+    error: body?.error ?? "Noe gikk galt",
+  };
 }

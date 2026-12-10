@@ -72,7 +72,7 @@ incidentRoutes.post("/:id/suggest", async (c) => {
     return c.json({ error: "Beskrivelsen er for kort" }, 422);
   try {
     const suggestion = await generateIncidentSuggestion(text);
-    if (!suggestion.isIncident)
+    if (suggestion?.isIncident === false) {
       return c.json(
         {
           error:
@@ -80,6 +80,16 @@ incidentRoutes.post("/:id/suggest", async (c) => {
         },
         422,
       );
+    }
+    if (
+      suggestion?.isIncident !== true ||
+      typeof suggestion.summary !== "string" ||
+      !suggestion.summary.trim() ||
+      !categories.includes(suggestion.category) ||
+      !causes.includes(suggestion.cause)
+    ) {
+      throw new Error("Invalid AI suggestion");
+    }
     return c.json(suggestion);
   } catch (err) {
     console.error(err);
